@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三一文化 · 高频考点速背卡片</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #1f2329;
+    line-height: 1.6;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 20px 16px 120px; }
+  
+  .header {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 20px;
+    padding: 10px 0;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .header .subtitle { font-size: 13px; opacity: 0.85; }
+
+  .stats-bar {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-around;
+    color: #fff;
+    font-size: 13px;
+  }
+  .stats-bar .item { text-align: center; }
+  .stats-bar .num { font-size: 20px; font-weight: 700; }
+  .stats-bar .label { opacity: 0.85; margin-top: 2px; }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { background: rgba(255,255,255,0.3); }
+  .filter-btn.active {
+    background: #fff;
+    color: #667eea;
+    border-color: #fff;
+    font-weight: 600;
+  }
+
+  .card-area {
+    perspective: 1000px;
+    margin-bottom: 20px;
+  }
+  .flashcard {
+    position: relative;
+    width: 100%;
+    min-height: 280px;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+    cursor: pointer;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  
+  .card-face {
+    position: absolute;
+    width: 100%;
+    min-height: 280px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 16px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+  .card-front {
+    background: #fff;
+  }
+  .card-back {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: #fff;
+    transform: rotateY(180deg);
+  }
+  
+  .card-category {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #667eea;
+    background: #eee8ff;
+    padding: 3px 10px;
+    border-radius: 10px;
+  }
+  .card-back .card-category {
+    color: #fff;
+    background: rgba(255,255,255,0.25);
+  }
+  
+  .card-index {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 12px;
+    color: #8f959e;
+  }
+  .card-back .card-index { color: rgba(255,255,255,0.8); }
+  
+  .card-question {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .card-hint {
+    font-size: 12px;
+    color: #8f959e;
+    text-align: center;
+    margin-top: auto;
+  }
+  .card-back .card-hint { color: rgba(255,255,255,0.7); }
+  
+  .card-answer {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .card-answer ul { padding-left: 20px; margin: 8px 0; }
+  .card-answer li { margin-bottom: 4px; }
+  .card-answer .highlight {
+    font-weight: 700;
+    font-size: 20px;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .card-answer .warn {
+    background: rgba(255,255,255,0.2);
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ctrl-btn.primary {
+    background: #fff;
+    color: #667eea;
+  }
+  .ctrl-btn.primary:hover { background: #f0edff; }
+  .ctrl-btn.secondary {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.3);
+  }
+  .ctrl-btn.secondary:hover { background: rgba(255,255,255,0.3); }
+  .ctrl-btn.success {
+    background: #00b42a;
+    color: #fff;
+  }
+  .ctrl-btn.success:hover { background: #009a23; }
+  .ctrl-btn.fail {
+    background: #f53f3f;
+    color: #fff;
+  }
+  .ctrl-btn.fail:hover { background: #e03535; }
+
+  .progress-info {
+    text-align: center;
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .mode-toggle {
+    display: flex;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 16px;
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 8px;
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: #667eea;
+    font-weight: 600;
+  }
+
+  .list-view {
+    display: none;
+  }
+  .list-view.show { display: block; }
+  .list-item {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .list-item .q {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #1f2329;
+  }
+  .list-item .a {
+    font-size: 13px;
+    color: #646a73;
+    line-height: 1.6;
+  }
+  .list-item .cat {
+    display: inline-block;
+    font-size: 10px;
+    color: #667eea;
+    background: #eee8ff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .list-item.mastered { opacity: 0.5; }
+  .list-item.mastered::after {
+    content: '✓ 已掌握';
+    float: right;
+    color: #00b42a;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid #e5e6eb;
+    padding: 10px 20px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    z-index: 100;
+  }
+  .bottom-bar .btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex: 1;
+    max-width: 160px;
+  }
+  .btn-know { background: #e8ffea; color: #00b42a; }
+  .btn-know:hover { background: #d0f5d3; }
+  .btn-dontknow { background: #ffece8; color: #f53f3f; }
+  .btn-dontknow:hover { background: #ffd8d0; }
+  .btn-next { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+  .btn-next:hover { opacity: 0.9; }
+
+  @media (max-width: 480px) {
+    .container { padding: 16px 12px 120px; }
+    .header h1 { font-size: 19px; }
+    .card-face { padding: 24px 20px; min-height: 260px; }
+    .card-question { font-size: 16px; }
+    .card-answer { font-size: 14px; }
+    .ctrl-btn { padding: 8px 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎴 三一文化 · 高频考点速背</h1>
+    <div class="subtitle">点击卡片翻面 · 左右切换 · 标记掌握</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="item">
+      <div class="num" id="totalCount">0</div>
+      <div class="label">总题数</div>
+    </div>
+    <div class="item">
+      <div class="num" id="masteredCount">0</div>
+      <div class="label">已掌握</div>
+    </div>
+    <div class="item">
+      <div class="num" id="remainCount">0</div>
+      <div class="label">待巩固</div>
+    </div>
+  </div>
+
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="switchMode('card')">🎴 卡片模式</button>
+    <button class="mode-btn" onclick="switchMode('list')">📋 列表模式</button>
+  </div>
+
+  <div class="filter-bar" id="filterBar"></div>
+
+  <div id="cardView">
+    <div class="progress-info" id="progressInfo">第 1 / 0 张</div>
+    
+    <div class="card-area" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="card-face card-front">
+          <span class="card-category" id="cardCat">--</span>
+          <span class="card-index" id="cardIdx">1/0</span>
+          <div class="card-question" id="cardQuestion">--</div>
+          <div class="card-hint">👆 点击卡片查看答案</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-category" id="cardCatBack">--</span>
+          <span class="card-index" id="cardIdxBack">1/0</span>
+          <div class="card-answer" id="cardAnswer">--</div>
+          <div class="card-hint">👆 点击翻回正面</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn secondary" onclick="prevCard()">← 上一张</button>
+      <button class="ctrl-btn primary" onclick="shuffleCards()">🔀 随机抽背</button>
+      <button class="ctrl-btn secondary" onclick="nextCard()">下一张 →</button>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn fail" onclick="markCard(false)">😅 还不会</button>
+      <button class="ctrl-btn success" onclick="markCard(true)">✅ 已掌握</button>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn secondary" onclick="resetMastered()">🔄 重置进度</button>
+      <button class="ctrl-btn secondary" onclick="filterUnmastered()">🎯 只背不会的</button>
+    </div>
+  </div>
+
+  <div class="list-view" id="listView"></div>
+</div>
+
+<script>
+// ===== 高频考点卡片数据 =====
+const CARDS = [
+  // 价值观体系
+  { cat: '价值观', q: '三一5项基石价值观是？', a: '<span class="highlight">爱党爱国、诚信守法、客户第一、员工优先、时时事事高标准</span><div class="warn">⚠️ 创新引领、长期主义也是价值观，但不属于"基石"5项</div>' },
+  { cat: '价值观', q: '经营第一原则是哪两项？', a: '<span class="highlight">爱党爱国 + 诚信守法</span>这两项永远排在第一位。<div class="warn">⚠️ 易错：不要选"客户第一"，客户第一是价值观但不是经营第一原则</div>' },
+  { cat: '价值观', q: '"对客户的冷漠，就是对未来的放弃"体现了什么？', a: '<span class="highlight">客户第一</span>企业的一切均源于客户价值。' },
+  { cat: '价值观', q: '员工优先的核心是什么？', a: '<span class="highlight">平等 + 尊重</span>首要目标是让员工快乐健康地工作生活。' },
+  { cat: '价值观', q: '创新引领的核心是什么？', a: '<span class="highlight">先知先行、打破恐惧、大胆创新</span>回答的是"怎么干"的路径问题。' },
+  { cat: '价值观', q: '第一的心智模式是什么意思？', a: '<span class="highlight">要么不做，要做就做到第一</span>在每一个进入的领域都要做到数一数二。<div class="warn">💡 创新引领=怎么干（方法论）；第一的心智模式=干到什么程度（目标论）</div>' },
+  { cat: '价值观', q: '利他的"四利"是哪四利？', a: '<span class="highlight">利客户、利员工、利供应商、利社会</span><div class="warn">⚠️ 不包括股东</div>' },
+  { cat: '价值观', q: '高标准有哪三项？', a: '<span class="highlight">文化认同的高标准、诚信的高标准、深度工作的高标准</span><div class="warn">⚠️ 没有"管理的高标准""质量的高标准"</div>' },
+  { cat: '价值观', q: '长期主义怎么理解？', a: '长期主义不是放弃当下，而是更好抓住当下的高明策略。<br>长期的机会几乎都是最大的机会，在长期的机会里几乎没有竞争。<br>市场的调整期也是增长的孕育期。' },
+
+  // 使命愿景
+  { cat: '使命愿景', q: '三一的使命是什么？', a: '<span class="highlight">① 品质改变世界<br>② 成为智能制造的先驱</span>' },
+  { cat: '使命愿景', q: '三一的愿景（三个一流）是什么？', a: '<span class="highlight">创建一流企业、造就一流人才、做出一流贡献</span><div class="warn">⚠️ 是"造就"人才，不是"培养"人才</div>' },
+  { cat: '使命愿景', q: '一流贡献包括哪三方面？', a: '① 为中国贡献一个世界品牌<br>② 为客户贡献引领时代潮流的产品和服务<br>③ 为社会贡献创新技术和管理经验<div class="warn">⚠️ 不包括"为股东贡献利润"</div>' },
+  { cat: '使命愿景', q: '三一质量文化的核心是什么？', a: '<span class="highlight">品质改变世界</span><div class="warn">⚠️ "成为智能制造的先驱"是使命，不是质量文化</div>' },
+
+  // 战略体系
+  { cat: '战略', q: '三化战略是哪三化？', a: '<span class="highlight">全球化、数智化、低碳化</span><div class="warn">⚠️ 没有"信息化"——信息化已被数智化涵盖和升级</div>' },
+  { cat: '战略', q: '3个3战略是什么？', a: '<span class="highlight">3000亿销售额<br>30000名研发工程师<br>3000名技术工人</span>' },
+  { cat: '战略', q: '双进战略是什么？哪一年？', a: '<span class="highlight">1994年</span><br>① 进长沙（进入省会城市）<br>② 进工程机械行业' },
+  { cat: '战略', q: '数智化转型五大举措？', a: '① 灯塔工厂<br>② 流程四化<br>③ 软件应用与优化（八大工业软件）<br>④ 数据管理与应用<br>⑤ 产品电动化智能化' },
+  { cat: '战略', q: '流程四化是哪四化？', a: '<span class="highlight">标准化、数字化、自动化、智能化</span><div class="warn">⚠️ 没有"规范化"</div>' },
+
+  // 人才奋斗者
+  { cat: '人才', q: '奋斗者三要素？', a: '<span class="highlight">诚信者、读书者、勤奋者</span><div class="warn">⚠️ 没有"合作者"</div>' },
+  { cat: '人才', q: '"平庸员工昂贵，优秀人才便宜"怎么理解？', a: '平庸的人看似工资低，但创造价值更低，算总账反而贵。<br>优秀的人看似工资高，但创造价值远高于成本，算总账反而便宜。<div class="warn">⚠️ 考试常考反向说法，注意辨别</div>' },
+  { cat: '人才', q: '一流人才的标准？', a: '① 优秀的价值观、各领域最顶级的标志性人才<br>② 善于学习，不断进取，超越自我<br>③ 特别诚信、特别上进、特别能干' },
+
+  // 关键时间线
+  { cat: '时间线', q: '第一次创业是哪一年？在哪里？', a: '<span class="highlight">1986年，涟源茅塘</span>梁稳根等四人创办焊接材料厂。' },
+  { cat: '时间线', q: '三一集团成立于哪一年？', a: '<span class="highlight">1989年</span><div class="warn">⚠️ 不要和1986年（创业）、1994年（三一重工）搞混</div>' },
+  { cat: '时间线', q: '三一重工成立于哪一年？', a: '<span class="highlight">1994年</span>同年实施双进战略。' },
+  { cat: '时间线', q: '三一重工A股上市是哪一年？', a: '<span class="highlight">2003年</span>上海证券交易所上市。' },
+  { cat: '时间线', q: '"中国股改第一股"是哪一年？', a: '<span class="highlight">2005年</span>三一重工股权分置改革，载入证券市场改革史。' },
+  { cat: '时间线', q: '香港国际金融中心泵送世界纪录是哪一年？多少米？', a: '<span class="highlight">2002年，406米</span>' },
+  { cat: '时间线', q: '收购德国普茨迈斯特（大象）是哪一年？', a: '<span class="highlight">2012年</span>轰动全球工程机械行业。' },
+  { cat: '时间线', q: '集团销售额首破千亿是哪一年？', a: '<span class="highlight">2019年</span><div class="warn">⚠️ 易错：不是2020也不是2021</div>' },
+  { cat: '时间线', q: '挖机首夺全球销量第一是哪一年？', a: '<span class="highlight">2020年</span>2021年蝉联第一。' },
+  { cat: '时间线', q: '进入世界500强是哪一年？', a: '<span class="highlight">2021年</span>' },
+  { cat: '时间线', q: '三一重能上市是哪一年？哪个板？', a: '<span class="highlight">2022年，科创板</span>' },
+  { cat: '时间线', q: '三一国际（三一重装）上市是哪一年？', a: '<span class="highlight">2009年，香港联交所</span>' },
+  { cat: '时间线', q: '突破拖泵技术瓶颈是哪一年？', a: '<span class="highlight">1995年</span>集流阀技术突破，60A拖泵下线。' },
+
+  // 灯塔工厂
+  { cat: '灯塔工厂', q: '重工行业首家灯塔工厂是哪个？', a: '<span class="highlight">北京桩机</span><div class="warn">⚠️ 易错：不是18号厂房</div>' },
+  { cat: '灯塔工厂', q: '韶山叶片灯塔工厂获评时间？', a: '<span class="highlight">2024年10月</span><div class="warn">⚠️ 不是2025年初</div>' },
+
+  // 组织人物
+  { cat: '组织人物', q: '创始人"茅塘四君子"是哪四位？', a: '<span class="highlight">梁稳根、唐修国、毛中吾、袁金华</span><div class="warn">⚠️ 向文波不是创始人</div>' },
+  { cat: '组织人物', q: '轮值董事长是哪三位？', a: '<span class="highlight">唐修国、向文波、梁在中</span><div class="warn">⚠️ 梁稳根是董事长，不是轮值</div>' },
+  { cat: '组织人物', q: '四大海外事业部？', a: '<span class="highlight">欧洲、印度、美国、PM（普茨迈斯特）</span><div class="warn">⚠️ 没有南非</div>' },
+  { cat: '组织人物', q: '三大上市公司？', a: '① 三一重工（上交所，2003）<br>② 三一国际/三一重装（港股，2009）<br>③ 三一重能（科创板，2022）' },
+  { cat: '组织人物', q: '三一重装在哪里上市？', a: '<span class="highlight">香港联交所（港股）</span>股票代码HK.00631，又名三一国际。<div class="warn">⚠️ 不是上交所</div>' },
+
+  // 救援事件
+  { cat: '救援事件', q: '2008年三一参与了哪两项重大救援？', a: '① <b>湖南冰灾</b> — 平地机打通交通干线<br>② <b>汶川地震</b> — 工程机械驰援' },
+  { cat: '救援事件', q: '智利矿难救援用的是什么产品？哪一年？', a: '<span class="highlight">2010年，履带起重机</span>' },
+  { cat: '救援事件', q: '日本福岛核事故救援是哪一年？', a: '<span class="highlight">2011年</span>' },
+
+  // 诚信质量
+  { cat: '诚信质量', q: '"不吹不黑"是什么意思？', a: '<b>不吹</b>：实事求是推广三一产品，绝不夸大其词<br><b>不黑</b>：任何时候都不抹黑友商，坚持正当竞争' },
+  { cat: '诚信质量', q: '三一对政商关系的原则？', a: '绝不通过任何不正当的政商关系，获得任何额外的商业利益。<br>这一原则已写入公司章程。' },
+  { cat: '诚信质量', q: '"宁肯吃亏，不可违规"体现了什么？', a: '<span class="highlight">诚信守法</span>是经营第一原则之一。' },
+
+  // 国内基地
+  { cat: '其他', q: '国内七大制造基地？', a: '长沙、沈阳、长三角、北京、大湾区、新疆、中部地区' },
+  { cat: '其他', q: '三一每一次大发展的原因是什么？', a: '<span class="highlight">打造出了第一的产品</span>' },
+  { cat: '其他', q: '企业的一切均源于什么价值？', a: '<span class="highlight">客户价值</span>这也是"客户第一"的根本原因。' },
+  { cat: '其他', q: '对供应商要做到什么？', a: '保持信誉、严格按合同到点付款、遵守契约。' },
+  { cat: '其他', q: '梁稳根说"爱党爱国是信仰，不是策略"，这句话的含义是？', a: '爱党爱国不是为了获取利益的手段，而是发自内心的信仰和价值观。<br>这也是爱党爱国作为经营第一原则的原因。' }
+];
+
+// ===== 全局状态 =====
+let currentIndex = 0;
+let filteredCards = [...CARDS];
+let mastered = new Set();
+let currentMode = 'card';
+let currentFilter = '全部';
+
+// 从localStorage恢复进度
+try {
+  const saved = localStorage.getItem('sany_flash_mastered');
+  if (saved) mastered = new Set(JSON.parse(saved));
+} catch(e) {}
+
+// ===== 初始化分类筛选 =====
+function initFilters() {
+  const cats = ['全部', ...new Set(CARDS.map(c => c.cat))];
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = cats.map(cat => 
+    `<button class="filter-btn ${cat === currentFilter ? 'active' : ''}" onclick="setFilter('${cat}')">${cat}</button>`
+  ).join('');
+}
+
+// ===== 设置筛选 =====
+function setFilter(cat) {
+  currentFilter = cat;
+  if (cat === '全部') {
+    filteredCards = [...CARDS];
+  } else {
+    filteredCards = CARDS.filter(c => c.cat === cat);
+  }
+  currentIndex = 0;
+  initFilters();
+  updateStats();
+  renderCard();
+  renderList();
+}
+
+// ===== 只背不会的 =====
+function filterUnmastered() {
+  filteredCards = CARDS.filter((_, i) => !mastered.has(i));
+  currentIndex = 0;
+  currentFilter = '待巩固';
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = `<button class="filter-btn active">待巩固</button><button class="filter-btn" onclick="setFilter('全部')">← 返回全部</button>`;
+  updateStats();
+  renderCard();
+}
+
+// ===== 更新统计 =====
+function updateStats() {
+  const total = CARDS.length;
+  const masteredCount = mastered.size;
+  document.getElementById('totalCount').textContent = filteredCards.length;
+  document.getElementById('masteredCount').textContent = masteredCount;
+  document.getElementById('remainCount').textContent = total - masteredCount;
+}
+
+// ===== 渲染卡片 =====
+function renderCard() {
+  if (filteredCards.length === 0) {
+    document.getElementById('cardQuestion').textContent = '🎉 全部掌握了！';
+    document.getElementById('cardAnswer').innerHTML = '<span class="highlight">太棒了！</span>所有卡片都已标记为掌握。';
+    document.getElementById('cardCat').textContent = '';
+    document.getElementById('cardCatBack').textContent = '';
+    document.getElementById('cardIdx').textContent = '';
+    document.getElementById('cardIdxBack').textContent = '';
+    document.getElementById('progressInfo').textContent = '0 / 0';
+    return;
+  }
+  
+  const card = filteredCards[currentIndex];
+  const realIdx = CARDS.indexOf(card);
+  
+  document.getElementById('cardQuestion').textContent = card.q;
+  document.getElementById('cardAnswer').innerHTML = card.a;
+  document.getElementById('cardCat').textContent = card.cat;
+  document.getElementById('cardCatBack').textContent = card.cat;
+  document.getElementById('cardIdx').textContent = `${currentIndex + 1}/${filteredCards.length}` + (mastered.has(realIdx) ? ' ✓' : '');
+  document.getElementById('cardIdxBack').textContent = `${currentIndex + 1}/${filteredCards.length}` + (mastered.has(realIdx) ? ' ✓' : '');
+  document.getElementById('progressInfo').textContent = `第 ${currentIndex + 1} / ${filteredCards.length} 张`;
+  
+  // 重置翻转状态
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+
+// ===== 翻转卡片 =====
+function flipCard() {
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+// ===== 上一张 =====
+function prevCard() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderCard();
+  }
+}
+
+// ===== 下一张 =====
+function nextCard() {
+  if (currentIndex < filteredCards.length - 1) {
+    currentIndex++;
+    renderCard();
+  }
+}
+
+// ===== 随机抽背 =====
+function shuffleCards() {
+  // Fisher-Yates
+  for (let i = filteredCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+  }
+  currentIndex = 0;
+  renderCard();
+}
+
+// ===== 标记掌握/未掌握 =====
+function markCard(isMastered) {
+  const card = filteredCards[currentIndex];
+  const realIdx = CARDS.indexOf(card);
+  
+  if (isMastered) {
+    mastered.add(realIdx);
+  } else {
+    mastered.delete(realIdx);
+  }
+  
+  // 保存到localStorage
+  try {
+    localStorage.setItem('sany_flash_mastered', JSON.stringify([...mastered]));
+  } catch(e) {}
+  
+  updateStats();
+  renderCard();
+  
+  // 自动下一张
+  if (currentIndex < filteredCards.length - 1) {
+    setTimeout(() => nextCard(), 300);
+  }
+}
+
+// ===== 重置进度 =====
+function resetMastered() {
+  if (!confirm('确定重置所有掌握进度吗？')) return;
+  mastered.clear();
+  try {
+    localStorage.removeItem('sany_flash_mastered');
+  } catch(e) {}
+  updateStats();
+  renderCard();
+  renderList();
+}
+
+// ===== 切换模式 =====
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', (mode === 'card' && i === 0) || (mode === 'list' && i === 1));
+  });
+  document.getElementById('cardView').style.display = mode === 'card' ? 'block' : 'none';
+  document.getElementById('listView').classList.toggle('show', mode === 'list');
+}
+
+// ===== 渲染列表 =====
+function renderList() {
+  const list = document.getElementById('listView');
+  list.innerHTML = filteredCards.map((card, i) => {
+    const realIdx = CARDS.indexOf(card);
+    const isMastered = mastered.has(realIdx);
+    return `
+      <div class="list-item ${isMastered ? 'mastered' : ''}">
+        <span class="cat">${card.cat}</span>
+        <div class="q">${card.q}</div>
+        <div class="a">${card.a.replace(/<[^>]+>/g, '').substring(0, 80)}...</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== 键盘快捷键 =====
+document.addEventListener('keydown', (e) => {
+  if (currentMode !== 'card') return;
+  if (e.key === 'ArrowLeft') prevCard();
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === ' ') { e.preventDefault(); flipCard(); }
+  if (e.key === '1') markCard(false);
+  if (e.key === '2') markCard(true);
+});
+
+// ===== 初始化 =====
+initFilters();
+updateStats();
+renderCard();
+renderList();
+</script>
+</body>
+</html>
