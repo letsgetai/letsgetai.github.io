@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三一文化 · 知识点变体刷题</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8;
+    color: #1f2329;
+    line-height: 1.6;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 20px 16px 100px; }
+  
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: #fff; border-radius: 12px;
+    padding: 16px 20px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .header h1 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+  .header .badge {
+    display: inline-block;
+    font-size: 11px; font-weight: 500;
+    background: linear-gradient(135deg, #ff6b35, #ff8c42);
+    color: #fff; padding: 2px 8px; border-radius: 4px;
+    margin-left: 8px; vertical-align: middle;
+  }
+  .progress-bar {
+    height: 6px; background: #eef0f3; border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #ff6b35, #ff8c42);
+    border-radius: 3px; transition: width 0.3s;
+  }
+  .stats {
+    display: flex; justify-content: space-between;
+    font-size: 13px; color: #646a73; margin-top: 8px;
+  }
+  .stats .score { font-weight: 600; color: #ff6b35; }
+
+  .q-card {
+    background: #fff; border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: box-shadow 0.2s;
+  }
+  .q-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .q-card.correct { border-left: 4px solid #00b42a; }
+  .q-card.wrong { border-left: 4px solid #f53f3f; }
+  
+  .q-number {
+    display: inline-block;
+    font-size: 12px; font-weight: 600;
+    color: #ff6b35; background: #fff0e8;
+    padding: 2px 8px; border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .q-text { font-size: 15px; font-weight: 500; margin-bottom: 12px; line-height: 1.5; }
+  
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px; border: 1.5px solid #e5e6eb;
+    border-radius: 8px; cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px; line-height: 1.5;
+    user-select: none;
+  }
+  .option:hover { border-color: #ff6b35; background: #fff7f0; }
+  .option.selected { border-color: #ff6b35; background: #fff0e8; }
+  .option.correct-answer { border-color: #00b42a; background: #e8ffea; }
+  .option.wrong-selected { border-color: #f53f3f; background: #ffece8; }
+  .option.disabled { cursor: default; }
+  .option.disabled:hover { border-color: #e5e6eb; background: #fff; }
+  .option.disabled.selected:hover { border-color: #ff6b35; background: #fff0e8; }
+  .option.disabled.correct-answer:hover { border-color: #00b42a; background: #e8ffea; }
+  .option.disabled.wrong-selected:hover { border-color: #f53f3f; background: #ffece8; }
+  
+  .option-key {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #f2f3f5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #646a73;
+  }
+  .option.selected .option-key { background: #ff6b35; color: #fff; }
+  .option.correct-answer .option-key { background: #00b42a; color: #fff; }
+  .option.wrong-selected .option-key { background: #f53f3f; color: #fff; }
+  
+  .option-text { flex: 1; }
+
+  .explanation {
+    margin-top: 12px; padding: 10px 12px;
+    background: #fff7e8; border-radius: 8px;
+    font-size: 13px; color: #b88500;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .explanation .label { font-weight: 600; margin-bottom: 4px; }
+
+  .action-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; border-top: 1px solid #e5e6eb;
+    padding: 12px 20px;
+    display: flex; gap: 10px; justify-content: center;
+    z-index: 200;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 10px 20px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #ff6b35, #ff8c42); color: #fff;
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #f05a28, #ff7b30); }
+  .btn-secondary {
+    background: #f2f3f5; color: #1f2329;
+  }
+  .btn-secondary:hover { background: #e5e6eb; }
+
+  .result-modal {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5); z-index: 300;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .result-modal.show { display: flex; }
+  .result-card {
+    background: #fff; border-radius: 16px;
+    padding: 32px 28px; width: 100%; max-width: 400px;
+    text-align: center;
+  }
+  .result-score {
+    font-size: 56px; font-weight: 700;
+    margin: 12px 0 4px;
+  }
+  .result-score.pass { color: #00b42a; }
+  .result-score.fail { color: #f53f3f; }
+  .result-label { font-size: 14px; color: #646a73; margin-bottom: 20px; }
+  .result-detail {
+    display: flex; justify-content: center; gap: 24px;
+    margin-bottom: 24px; font-size: 13px;
+  }
+  .result-detail .item { text-align: center; }
+  .result-detail .num { font-size: 20px; font-weight: 600; }
+  .result-detail .num.correct { color: #00b42a; }
+  .result-detail .num.wrong { color: #f53f3f; }
+  .result-detail .label { color: #8f959e; margin-top: 2px; }
+  .result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .result-actions .btn { flex: 1; min-width: 100px; }
+
+  .copy-btn {
+    margin-top: 8px;
+    padding: 6px 12px;
+    background: #f2f3f5;
+    border: none; border-radius: 6px;
+    font-size: 12px; color: #646a73;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #e5e6eb; }
+
+  .tip {
+    background: #fff0e8;
+    border-left: 3px solid #ff6b35;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #b85c00;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 12px 12px 120px; }
+    .q-card { padding: 14px 16px; }
+    .q-text { font-size: 14px; }
+    .option { font-size: 13px; padding: 8px 12px; }
+    .action-bar { padding: 10px 12px; gap: 8px; }
+    .btn { padding: 10px 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>三一文化刷题 <span class="badge">🔥 知识点变体版</span></h1>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+    <div class="stats">
+      <span>已答 <span id="answeredCount">0</span>/30 题</span>
+      <span class="score" id="scoreDisplay">0 分</span>
+    </div>
+  </div>
+
+  <div class="tip">
+    💡 这套是<strong>知识点变体题</strong>——考点和原题一致，但问法、选项、角度全换了，检验你是不是真懂了，而不是背答案。
+  </div>
+
+  <div id="quizContainer"></div>
+</div>
+
+<div class="action-bar">
+  <button class="btn btn-secondary" onclick="resetQuiz()">重新开始</button>
+  <button class="btn btn-primary" onclick="submitQuiz()">提交判分</button>
+</div>
+
+<div class="result-modal" id="resultModal">
+  <div class="result-card">
+    <div style="font-size: 16px; color: #646a73;">你的得分</div>
+    <div class="result-score" id="resultScore">--</div>
+    <div class="result-label" id="resultLabel">--</div>
+    <div class="result-detail">
+      <div class="item">
+        <div class="num correct" id="correctCount">0</div>
+        <div class="label">答对</div>
+      </div>
+      <div class="item">
+        <div class="num wrong" id="wrongCount">0</div>
+        <div class="label">答错</div>
+      </div>
+      <div class="item">
+        <div class="num" id="unansweredCount">0</div>
+        <div class="label">未答</div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-secondary" onclick="closeResult()">查看错题</button>
+      <button class="btn btn-primary" onclick="resetQuiz()">再刷一遍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 知识点变体题库（30道，考点与原题一致但问法不同）=====
+const QUESTIONS = [
+  // ===== 单选题 15道 =====
+  {
+    id: '变单01',
+    type: 'single',
+    question: '梁稳根说过"爱党爱国是信仰，不是策略"，这句话体现了三一哪项价值观的地位？',
+    options: [
+      { key: 'A', text: '诚信守法' },
+      { key: 'B', text: '爱党爱国' },
+      { key: 'C', text: '客户第一' },
+      { key: 'D', text: '时时事事高标准' }
+    ],
+    answer: 'B',
+    explanation: '爱党爱国是三一价值观的首位，也是经营第一原则之一。梁稳根明确说过这是信仰不是策略。'
+  },
+  {
+    id: '变单02',
+    type: 'single',
+    question: '如果有人说"客户利益和股东利益冲突时，应该优先考虑股东回报"，这违反了三一哪项经营原则？',
+    options: [
+      { key: 'A', text: '员工优先' },
+      { key: 'B', text: '客户第一' },
+      { key: 'C', text: '诚信守法' },
+      { key: 'D', text: '创新引领' }
+    ],
+    answer: 'B',
+    explanation: '客户第一是三一核心价值观——企业的一切均源于客户价值。"对客户的冷漠，就是对未来的放弃"。'
+  },
+  {
+    id: '变单03',
+    type: 'single',
+    question: '三一愿景是"三个一流"，以下哪一项不在其中？',
+    options: [
+      { key: 'A', text: '创建一流企业' },
+      { key: 'B', text: '培养一流人才' },
+      { key: 'C', text: '造就一流人才' },
+      { key: 'D', text: '做出一流贡献' }
+    ],
+    answer: 'B',
+    explanation: '三个一流是：创建一流企业、造就一流人才、做出一流贡献。注意是"造就"不是"培养"。'
+  },
+  {
+    id: '变单04',
+    type: 'single',
+    question: '"品质改变世界"和"成为智能制造的先驱"，这两句话说的是三一的：',
+    options: [
+      { key: 'A', text: '愿景' },
+      { key: 'B', text: '价值观' },
+      { key: 'C', text: '使命' },
+      { key: 'D', text: '经营原则' }
+    ],
+    answer: 'C',
+    explanation: '三一使命有两条：品质改变世界 + 成为智能制造的先驱。'
+  },
+  {
+    id: '变单05',
+    type: 'single',
+    question: '三化战略是全球化、数智化、低碳化。如果有人把"信息化"也算进去，错在哪里？',
+    options: [
+      { key: 'A', text: '信息化已经包含在数智化里了，不是独立一化' },
+      { key: 'B', text: '信息化是过去的提法，现在叫自动化' },
+      { key: 'C', text: '信息化属于流程四化，不属于三化战略' },
+      { key: 'D', text: '信息化是灯塔工厂的内容，不是战略层级' }
+    ],
+    answer: 'A',
+    explanation: '三化战略是全球化、数智化、低碳化。没有"信息化"——信息化的概念已经被"数智化"涵盖和升级了。'
+  },
+  {
+    id: '变单06',
+    type: 'single',
+    question: '三一有"3个3战略"，以下哪个数字是其中之一？',
+    options: [
+      { key: 'A', text: '3000亿销售额' },
+      { key: 'B', text: '300亿净利润' },
+      { key: 'C', text: '30个灯塔工厂' },
+      { key: 'D', text: '3大海外事业部' }
+    ],
+    answer: 'A',
+    explanation: '3个3战略：3000亿销售额、30000名研发工程师、3000名技术工人。'
+  },
+  {
+    id: '变单07',
+    type: 'single',
+    question: '数智化转型有五大举措，其中"流程四化"是重要一项。流程四化不包括：',
+    options: [
+      { key: 'A', text: '规范化' },
+      { key: 'B', text: '标准化' },
+      { key: 'C', text: '数字化' },
+      { key: 'D', text: '自动化' }
+    ],
+    answer: 'A',
+    explanation: '流程四化：标准化、数字化、自动化、智能化。没有规范化。'
+  },
+  {
+    id: '变单08',
+    type: 'single',
+    question: '三一"高标准"有三项，以下哪一项是其中之一？',
+    options: [
+      { key: 'A', text: '管理的高标准' },
+      { key: 'B', text: '效率的高标准' },
+      { key: 'C', text: '深度工作的高标准' },
+      { key: 'D', text: '质量的高标准' }
+    ],
+    answer: 'C',
+    explanation: '高标准三项：文化认同的高标准、诚信的高标准、深度工作的高标准。'
+  },
+  {
+    id: '变单09',
+    type: 'single',
+    question: '三一集团第一次创业是1986年，那三一重工是哪一年成立的？',
+    options: [
+      { key: 'A', text: '1989年' },
+      { key: 'B', text: '1992年' },
+      { key: 'C', text: '1994年' },
+      { key: 'D', text: '2003年' }
+    ],
+    answer: 'C',
+    explanation: '关键时间线：1986年第一次创业 → 1989年三一集团成立 → 1994年三一重工成立（同年双进战略）→ 2003年三一重工上市。'
+  },
+  {
+    id: '变单10',
+    type: 'single',
+    question: '三一重工被称为"中国股改第一股"，是因为它在哪一年率先完成了股权分置改革？',
+    options: [
+      { key: 'A', text: '2003年' },
+      { key: 'B', text: '2005年' },
+      { key: 'C', text: '2008年' },
+      { key: 'D', text: '2012年' }
+    ],
+    answer: 'B',
+    explanation: '2005年，三一重工股权分置改革，是"中国股改第一股"，载入证券市场改革史。'
+  },
+  {
+    id: '变单11',
+    type: 'single',
+    question: '三一收购了德国一家著名的工程机械企业，轰动全球。这家企业是：',
+    options: [
+      { key: 'A', text: '利勃海尔' },
+      { key: 'B', text: '普茨迈斯特（大象）' },
+      { key: 'C', text: '沃尔沃建筑设备' },
+      { key: 'D', text: '施维英' }
+    ],
+    answer: 'B',
+    explanation: '2012年，三一重工收购德国普茨迈斯特（俗称"大象"），这是全球工程机械行业的标志性事件。'
+  },
+  {
+    id: '变单12',
+    type: 'single',
+    question: '关于三一的灯塔工厂，下列说法正确的是：',
+    options: [
+      { key: 'A', text: '18号厂房是重工行业首家灯塔工厂' },
+      { key: 'B', text: '北京桩机是重工行业首家灯塔工厂' },
+      { key: 'C', text: '韶山叶片是三一第一个灯塔工厂' },
+      { key: 'D', text: '三一目前只有两个灯塔工厂' }
+    ],
+    answer: 'B',
+    explanation: '北京桩机是重工行业首家灯塔工厂。18号厂房也是灯塔工厂但不是首家。韶山叶片2024年10月获评。'
+  },
+  {
+    id: '变单13',
+    type: 'single',
+    question: '三一有四大海外事业部，以下哪一个不在其中？',
+    options: [
+      { key: 'A', text: '欧洲' },
+      { key: 'B', text: '印度' },
+      { key: 'C', text: '南非' },
+      { key: 'D', text: '美国' }
+    ],
+    answer: 'C',
+    explanation: '四大海外事业部：欧洲、印度、美国、PM（普茨迈斯特）。没有南非。'
+  },
+  {
+    id: '变单14',
+    type: 'single',
+    question: '奋斗者应该具备三个特质，被称为"奋斗者三要素"。以下哪一项不是其中之一？',
+    options: [
+      { key: 'A', text: '诚信者' },
+      { key: 'B', text: '合作者' },
+      { key: 'C', text: '读书者' },
+      { key: 'D', text: '勤奋者' }
+    ],
+    answer: 'B',
+    explanation: '奋斗者三要素：诚信者、读书者、勤奋者。没有合作者。'
+  },
+  {
+    id: '变单15',
+    type: 'single',
+    question: '三一集团销售额首次突破千亿是在哪一年？',
+    options: [
+      { key: 'A', text: '2019年' },
+      { key: 'B', text: '2020年' },
+      { key: 'C', text: '2021年' },
+      { key: 'D', text: '2022年' }
+    ],
+    answer: 'A',
+    explanation: '2019年三一集团销售额首破千亿。【易混：2021年是进入世界500强、挖机全球第一】'
+  },
+
+  // ===== 多选题 10道 =====
+  {
+    id: '变多01',
+    type: 'multi',
+    question: '以下哪些属于三一的基石价值观？',
+    options: [
+      { key: 'A', text: '爱党爱国' },
+      { key: 'B', text: '创新引领' },
+      { key: 'C', text: '客户第一' },
+      { key: 'D', text: '员工优先' },
+      { key: 'E', text: '长期主义' }
+    ],
+    answer: 'ACD',
+    explanation: '五项基石价值观：爱党爱国、诚信守法、客户第一、员工优先、时时事事高标准。创新引领和长期主义是价值观但不属于"基石"五项。'
+  },
+  {
+    id: '变多02',
+    type: 'multi',
+    question: '经营第一原则是哪两项？',
+    options: [
+      { key: 'A', text: '客户第一' },
+      { key: 'B', text: '爱党爱国' },
+      { key: 'C', text: '诚信守法' },
+      { key: 'D', text: '员工优先' }
+    ],
+    answer: 'BC',
+    explanation: '经营第一原则：爱党爱国 + 诚信守法。这是永远排在第一位的。【易错：不要选客户第一】'
+  },
+  {
+    id: '变多03',
+    type: 'multi',
+    question: '关于"一流贡献"，下列说法正确的有：',
+    options: [
+      { key: 'A', text: '为中国贡献一个世界品牌' },
+      { key: 'B', text: '为客户贡献引领时代潮流的产品和服务' },
+      { key: 'C', text: '为股东贡献极高的利润和现金流' },
+      { key: 'D', text: '为社会贡献创新技术和管理经验' }
+    ],
+    answer: 'ABD',
+    explanation: '一流贡献是对国家（中国品牌）、对客户、对社会的贡献。不包括"为股东贡献利润"。'
+  },
+  {
+    id: '变多04',
+    type: 'multi',
+    question: '数智化转型五大举措中，除了灯塔工厂和产品电动化智能化，还包括：',
+    options: [
+      { key: 'A', text: '流程四化' },
+      { key: 'B', text: '持续提高人效' },
+      { key: 'C', text: '软件应用与优化' },
+      { key: 'D', text: '数据管理与应用' }
+    ],
+    answer: 'ACD',
+    explanation: '五大举措：灯塔工厂、流程四化、软件应用与优化（八大工业软件）、数据管理与应用、产品电动化智能化。没有"持续提高人效"。'
+  },
+  {
+    id: '变多05',
+    type: 'multi',
+    question: '三一的"利他"首先要利哪些对象？',
+    options: [
+      { key: 'A', text: '客户' },
+      { key: 'B', text: '员工' },
+      { key: 'C', text: '股东' },
+      { key: 'D', text: '供应商' },
+      { key: 'E', text: '社会' }
+    ],
+    answer: 'ABDE',
+    explanation: '利他四利：客户、员工、供应商、社会。不包括股东。'
+  },
+  {
+    id: '变多06',
+    type: 'multi',
+    question: '以下哪些年份对应的事件是正确的？',
+    options: [
+      { key: 'A', text: '1986年 — 第一次创业（涟源茅塘）' },
+      { key: 'B', text: '1994年 — 三一重工成立 + 双进战略' },
+      { key: 'C', text: '2003年 — 三一重工A股上市' },
+      { key: 'D', text: '2012年 — 收购德国普茨迈斯特' },
+      { key: 'E', text: '2022年 — 三一重能科创板上市' }
+    ],
+    answer: 'ABCDE',
+    explanation: '以上全部正确。关键时间线一定要记牢：1986创业→1989集团→1994重工+双进→2002泵送纪录→2003上市→2005股改→2012收购大象→2019破千亿→2021世界500强+挖机第一→2022重能上市。'
+  },
+  {
+    id: '变多07',
+    type: 'multi',
+    question: '关于三一旗下上市公司，下列说法正确的是：',
+    options: [
+      { key: 'A', text: '三一重工在上海证券交易所上市' },
+      { key: 'B', text: '三一国际（三一重装）在香港联交所上市' },
+      { key: 'C', text: '三一重能在科创板上市' },
+      { key: 'D', text: '三一筑工是独立上市公司' }
+    ],
+    answer: 'ABC',
+    explanation: '三个上市公司：三一重工（上交所）、三一国际即三一重装（港股）、三一重能（科创板）。三一筑工不是独立上市公司。'
+  },
+  {
+    id: '变多08',
+    type: 'multi',
+    question: '2008年，三一参与了哪些重大救援行动？',
+    options: [
+      { key: 'A', text: '湖南冰灾 — 平地机打通交通干线' },
+      { key: 'B', text: '汶川地震 — 工程机械驰援' },
+      { key: 'C', text: '智利矿难救援' },
+      { key: 'D', text: '日本福岛核事故救援' }
+    ],
+    answer: 'AB',
+    explanation: '2008年两项救援：湖南冰灾（平地机）+ 汶川地震。智利矿难是2010年，日本福岛是2011年。'
+  },
+  {
+    id: '变多09',
+    type: 'multi',
+    question: '关于三一的创始人团队"茅塘四君子"，包括：',
+    options: [
+      { key: 'A', text: '梁稳根' },
+      { key: 'B', text: '向文波' },
+      { key: 'C', text: '唐修国' },
+      { key: 'D', text: '毛中吾' },
+      { key: 'E', text: '袁金华' }
+    ],
+    answer: 'ACDE',
+    explanation: '茅塘四君子：梁稳根、唐修国、毛中吾、袁金华。向文波不是创始人。【易错：不要把唐修国排除，不要把向文波算进去】'
+  },
+  {
+    id: '变多10',
+    type: 'multi',
+    question: '员工优先的核心是什么？',
+    options: [
+      { key: 'A', text: '平等' },
+      { key: 'B', text: '尊重' },
+      { key: 'C', text: '高工资' },
+      { key: 'D', text: '激情' }
+    ],
+    answer: 'AB',
+    explanation: '员工优先的首要目标是员工快乐健康地工作生活，核心的两项是平等和尊重。'
+  },
+
+  // ===== 判断题 5道 =====
+  {
+    id: '变判01',
+    type: 'judge',
+    question: '三一的质量文化可以用一句话概括：品质改变世界。',
+    options: [
+      { key: 'A', text: '正确' },
+      { key: 'B', text: '错误' }
+    ],
+    answer: 'A',
+    explanation: '正确。三一质量文化就是"品质改变世界"。注意："成为智能制造的先驱"是使命，不是质量文化。'
+  },
+  {
+    id: '变判02',
+    type: 'judge',
+    question: '三一挖机在2020年首次夺得全球销量第一，并在2021年蝉联。',
+    options: [
+      { key: 'A', text: '正确' },
+      { key: 'B', text: '错误' }
+    ],
+    answer: 'A',
+    explanation: '正确。2020年三一挖机首夺全球销量第一，打破了外资品牌长期垄断的局面；2021年蝉联第一。'
+  },
+  {
+    id: '变判03',
+    type: 'judge',
+    question: '"平庸员工便宜，优秀人才昂贵"——这句话体现了三一以奋斗者为本的理念。',
+    options: [
+      { key: 'A', text: '正确' },
+      { key: 'B', text: '错误' }
+    ],
+    answer: 'B',
+    explanation: '错误。正确说法正好反过来："平庸员工昂贵，优秀人才便宜"——平庸的人看似工资低但创造价值更低，优秀的人看似工资高但创造价值远高于成本。'
+  },
+  {
+    id: '变判04',
+    type: 'judge',
+    question: '三一绝不通过不正当政商关系获取额外商业利益，这一原则已写入公司章程。',
+    options: [
+      { key: 'A', text: '正确' },
+      { key: 'B', text: '错误' }
+    ],
+    answer: 'A',
+    explanation: '正确。三一政商关系原则明确写入公司章程：绝不通过任何不正当的政商关系获得任何额外的商业利益。'
+  },
+  {
+    id: '变判05',
+    type: 'judge',
+    question: '梁稳根是三一集团的轮值董事长之一。',
+    options: [
+      { key: 'A', text: '正确' },
+      { key: 'B', text: '错误' }
+    ],
+    answer: 'B',
+    explanation: '错误。梁稳根是董事长，不是轮值董事长。轮值董事长有3人：唐修国、向文波、梁在中。'
+  }
+];
+
+// ===== 全局状态 =====
+let userAnswers = {};
+let submitted = false;
+
+// ===== 渲染题目 =====
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  
+  QUESTIONS.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `q-${idx}`;
+    
+    const typeLabel = q.type === 'single' ? '单选' : q.type === 'multi' ? '多选' : '判断';
+    
+    card.innerHTML = `
+      <span class="q-number">第${idx + 1}题 · ${typeLabel}</span>
+      <div class="q-text">${q.question}</div>
+      <div class="options" id="options-${idx}">
+        ${q.options.map(opt => `
+          <div class="option" data-qidx="${idx}" data-key="${opt.key}" onclick="toggleOption(${idx}, '${opt.key}')">
+            <span class="option-key">${opt.key}</span>
+            <span class="option-text">${opt.text}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="explanation" id="exp-${idx}">
+        <div class="label">📖 解析</div>
+        <div>${q.explanation}</div>
+        <button class="copy-btn" onclick="copyAnswer(${idx})">复制答案</button>
+      </div>
+    `;
+    
+    container.appendChild(card);
+  });
+  
+  updateProgress();
+}
+
+// ===== 切换选项 =====
+function toggleOption(qIdx, key) {
+  if (submitted) return;
+  
+  const q = QUESTIONS[qIdx];
+  
+  if (q.type === 'single' || q.type === 'judge') {
+    userAnswers[qIdx] = userAnswers[qIdx] === key ? '' : key;
+  } else {
+    let current = userAnswers[qIdx] || '';
+    if (current.includes(key)) {
+      current = current.replace(key, '');
+    } else {
+      current = (current + key).split('').sort().join('');
+    }
+    userAnswers[qIdx] = current;
+  }
+  
+  updateOptionUI(qIdx);
+  updateProgress();
+}
+
+// ===== 更新选项UI =====
+function updateOptionUI(qIdx) {
+  const optionsEl = document.getElementById(`options-${qIdx}`);
+  const selected = userAnswers[qIdx] || '';
+  
+  optionsEl.querySelectorAll('.option').forEach(opt => {
+    const key = opt.dataset.key;
+    if (selected.includes(key)) {
+      opt.classList.add('selected');
+    } else {
+      opt.classList.remove('selected');
+    }
+  });
+}
+
+// ===== 更新进度 =====
+function updateProgress() {
+  const answered = Object.values(userAnswers).filter(a => a && a.length > 0).length;
+  const total = QUESTIONS.length;
+  const percent = total > 0 ? (answered / total * 100) : 0;
+  
+  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('progressFill').style.width = percent + '%';
+  
+  if (submitted) {
+    let score = 0;
+    QUESTIONS.forEach((q, idx) => {
+      if (isCorrect(idx)) {
+        score += q.type === 'multi' ? 3 : 2;
+      }
+    });
+    document.getElementById('scoreDisplay').textContent = score.toFixed(0) + ' 分';
+  } else {
+    document.getElementById('scoreDisplay').textContent = answered + ' 题已答';
+  }
+}
+
+// ===== 判断是否正确 =====
+function isCorrect(qIdx) {
+  const q = QUESTIONS[qIdx];
+  const userAns = userAnswers[qIdx] || '';
+  return userAns === q.answer;
+}
+
+// ===== 提交判分 =====
+function submitQuiz() {
+  const answered = Object.values(userAnswers).filter(a => a && a.length > 0).length;
+  
+  if (answered < QUESTIONS.length) {
+    if (!confirm(`还有 ${QUESTIONS.length - answered} 题未答，确定提交吗？`)) {
+      return;
+    }
+  } else {
+    if (!confirm('确定提交判分吗？')) return;
+  }
+  
+  submitted = true;
+  
+  let correct = 0, wrong = 0, unanswered = 0, score = 0;
+  
+  QUESTIONS.forEach((q, idx) => {
+    const userAns = userAnswers[idx] || '';
+    const card = document.getElementById(`q-${idx}`);
+    const optionsEl = document.getElementById(`options-${idx}`);
+    const expEl = document.getElementById(`exp-${idx}`);
+    
+    optionsEl.querySelectorAll('.option').forEach(opt => {
+      opt.classList.add('disabled');
+      const key = opt.dataset.key;
+      
+      if (q.answer.includes(key)) {
+        opt.classList.add('correct-answer');
+      }
+      if (userAns.includes(key) && !q.answer.includes(key)) {
+        opt.classList.add('wrong-selected');
+      }
+    });
+    
+    expEl.classList.add('show');
+    
+    if (!userAns) {
+      unanswered++;
+      card.classList.add('wrong');
+    } else if (isCorrect(idx)) {
+      correct++;
+      card.classList.add('correct');
+      score += q.type === 'multi' ? 3 : 2;
+    } else {
+      wrong++;
+      card.classList.add('wrong');
+    }
+  });
+  
+  document.getElementById('resultScore').textContent = score;
+  document.getElementById('resultScore').className = 'result-score ' + (score >= 60 ? 'pass' : 'fail');
+  document.getElementById('resultLabel').textContent = score >= 60 ? '🎉 真懂了！' : '😅 还得再理解理解';
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('wrongCount').textContent = wrong;
+  document.getElementById('unansweredCount').textContent = unanswered;
+  document.getElementById('resultModal').classList.add('show');
+  
+  updateProgress();
+}
+
+// ===== 关闭结果弹窗 =====
+function closeResult() {
+  document.getElementById('resultModal').classList.remove('show');
+  const firstWrong = document.querySelector('.q-card.wrong');
+  if (firstWrong) {
+    firstWrong.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+// ===== 重置 =====
+function resetQuiz() {
+  if (!confirm('确定重新开始吗？当前答题进度将清空。')) return;
+  userAnswers = {};
+  submitted = false;
+  document.getElementById('resultModal').classList.remove('show');
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== 复制答案 =====
+function copyAnswer(qIdx) {
+  const q = QUESTIONS[qIdx];
+  const text = `【${q.id}】${q.question}\n正确答案：${q.answer}\n解析：${q.explanation}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✅ 已复制';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+
+// ===== 初始化 =====
+renderQuiz();
+</script>
+</body>
+</html>
