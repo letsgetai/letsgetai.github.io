@@ -85,15 +85,17 @@
   .card-face {
     position: absolute;
     width: 100%;
-    min-height: 280px;
+    min-height: 320px;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     border-radius: 16px;
-    padding: 32px 24px 44px;
+    padding: 28px 24px 48px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    padding-top: 24px;
     box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    overflow-y: auto;
   }
   .card-front {
     background: #fff;
@@ -130,10 +132,10 @@
   .card-back .card-index { color: rgba(255,255,255,0.8); }
   
   .card-question {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 600;
     line-height: 1.5;
-    margin-bottom: 16px;
+    margin: 20px 0 16px;
   }
   .card-hint {
     font-size: 12px;
@@ -144,14 +146,15 @@
   .card-back .card-hint { color: rgba(255,255,255,0.7); }
   
   .card-answer {
-    font-size: 16px;
-    line-height: 1.7;
+    font-size: 15px;
+    line-height: 1.65;
+    margin-top: 8px;
   }
-  .card-answer ul { padding-left: 20px; margin: 8px 0; }
-  .card-answer li { margin-bottom: 4px; }
+  .card-answer ul { padding-left: 20px; margin: 6px 0; }
+  .card-answer li { margin-bottom: 3px; }
   .card-answer .highlight {
     font-weight: 700;
-    font-size: 20px;
+    font-size: 18px;
     display: block;
     margin-bottom: 8px;
   }
@@ -159,8 +162,8 @@
     background: rgba(255,255,255,0.2);
     padding: 8px 12px;
     border-radius: 8px;
-    margin-top: 12px;
-    font-size: 13px;
+    margin-top: 10px;
+    font-size: 12.5px;
   }
 
   .controls {
