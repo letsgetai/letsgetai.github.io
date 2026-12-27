@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>结业考试 · 核心题库</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+.container { max-width: 600px; margin: 0 auto; }
+.header { text-align: center; color: white; margin-bottom: 20px; }
+.header h1 { font-size: 24px; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.header .sub { font-size: 14px; opacity: 0.95; }
+.header .back {
+    display: inline-block; margin-top: 12px; padding: 6px 16px;
+    background: rgba(255,255,255,0.25); border-radius: 20px;
+    color: white; text-decoration: none; font-size: 13px;
+}
+.mode-select {
+    display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;
+}
+.mode-btn {
+    padding: 10px 18px; border: none; border-radius: 20px;
+    background: rgba(255,255,255,0.25); color: white; font-size: 13px;
+    cursor: pointer; transition: all 0.2s; font-weight: 500;
+}
+.mode-btn:hover { background: rgba(255,255,255,0.4); }
+.mode-btn.active { background: white; color: #fa709a; font-weight: 600; }
+.question-card {
+    background: white; border-radius: 16px; padding: 24px;
+    margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.q-number { font-size: 13px; color: #999; font-weight: 500; }
+.q-type {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    background: #fff0f3; color: #fa709a; font-weight: 500;
+}
+.q-topics { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.q-topic {
+    font-size: 10px; padding: 2px 8px; border-radius: 8px;
+    background: #f0f7ff; color: #4a90d9;
+}
+.q-text { font-size: 15px; line-height: 1.7; margin-bottom: 16px; font-weight: 500; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option {
+    padding: 12px 16px; border: 2px solid #eee; border-radius: 10px;
+    cursor: pointer; transition: all 0.2s; font-size: 14px; line-height: 1.5;
+    display: flex; align-items: flex-start; gap: 10px;
+}
+.option:hover { border-color: #fa709a; background: #fffafc; }
+.option.selected { border-color: #fa709a; background: #fff0f3; }
+.option.correct { border-color: #52c41a; background: #f6ffed; }
+.option.wrong { border-color: #ff4d4f; background: #fff1f0; }
+.option-label { font-weight: 600; color: #fa709a; min-width: 20px; }
+.option.correct .option-label { color: #52c41a; }
+.option.wrong .option-label { color: #ff4d4f; }
+.explanation {
+    margin-top: 12px; padding: 12px; background: #fffbe6;
+    border-radius: 8px; font-size: 13px; line-height: 1.6; color: #d48806;
+    display: none;
+}
+.explanation.show { display: block; }
+.explanation b { color: #fa8c16; }
+.result-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 4px;
+    background: rgba(255,255,255,0.3); z-index: 100;
+}
+.result-bar-fill {
+    height: 100%; background: white; transition: width 0.3s;
+    box-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+.score-display {
+    text-align: center; color: white; margin-bottom: 16px;
+    font-size: 14px;
+}
+.score-display b { font-size: 18px; }
+.nav-buttons {
+    display: flex; gap: 12px; justify-content: center; margin-top: 20px;
+    position: sticky; bottom: 20px;
+}
+.nav-btn {
+    padding: 12px 28px; border: none; border-radius: 25px;
+    font-size: 14px; cursor: pointer; font-weight: 500; transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.nav-btn.primary { background: white; color: #fa709a; }
+.nav-btn.primary:hover { background: #fff0f3; }
+.nav-btn.secondary { background: rgba(255,255,255,0.3); color: white; }
+.nav-btn.secondary:hover { background: rgba(255,255,255,0.4); }
+</style>
+</head>
+<body>
+<div class="result-bar"><div class="result-bar-fill" id="resultBar" style="width: 0%"></div></div>
+<div class="container">
+    <div class="header">
+        <h1>🎯 结业考试 · 核心题库</h1>
+        <div class="sub">100道高频考点 · 按老师重点提炼</div>
+        <a href="../index.html" class="back">← 返回总览</a>
+    </div>
+
+    <div class="mode-select">
+        <button class="mode-btn active" onclick="startMode('all')">全部100题</button>
+        <button class="mode-btn" onclick="startMode('random30')">随机30题</button>
+        <button class="mode-btn" onclick="startMode('random50')">随机50题</button>
+    </div>
+
+    <div class="score-display" id="scoreDisplay" style="display:none;">
+        已答 <b id="answered">0</b> / <span id="total">0</span> · 正确 <b id="correct" style="color:#52c41a">0</b> · 错误 <b id="wrong" style="color:#ff4d4f">0</b>
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <div class="nav-buttons" id="navButtons" style="display:none;">
+        <button class="nav-btn secondary" onclick="prevQuestion()">← 上一题</button>
+        <button class="nav-btn primary" onclick="nextQuestion()">下一题 →</button>
+    </div>
+</div>
+
+<script>
+const allQuestions = [{"id": "final_377", "type": "multi", "question": "下列哪些是6S的内容?()", "options": {"A": "清扫", "B": "整顿", "C": "安全", "D": "保密", "E": "素养", "F": "整理"}, "answer": ["A", "B", "C", "E", "F"], "explanation": "", "score": 7, "topics": ["6S管理", "质量安全"]}, {"id": "final_29", "type": "single", "question": "()的目的是消除“脏污”,查找污染源，保持明亮、干净、整洁的环境。", "options": {"A": "清扫", "B": "清洁", "C": "整理", "D": "整顿"}, "answer": "A", "explanation": "", "score": 4, "topics": ["6S管理"]}, {"id": "final_30", "type": "single", "question": "海外国区董事长的第一绩效目标是?", "options": {"A": "赋能", "B": "协调", "C": "经营目标", "D": "客户满意度"}, "answer": "D", "explanation": "", "score": 4, "topics": ["人力资源", "全球化"]}, {"id": "final_123", "type": "multi", "question": "以下属于海外国区董事长的绩效目标的是?()", "options": {"A": "经营目标", "B": "客户满意度", "C": "赋能"}, "answer": ["A", "B", "C"], "explanation": "", "score": 4, "topics": ["人力资源", "全球化"]}, {"id": "final_171", "type": "single", "question": "关于安全红线意识，以下正确的是?", "options": {"A": "工作必须在安全保障下进行", "B": "管生产必须管安全", "C": "未生产可以不佩戴安全帽", "D": "检查问题必须整改"}, "answer": "A", "explanation": "", "score": 4, "topics": ["6S管理", "人力资源", "质量安全"]}, {"id": "final_413", "type": "multi", "question": "关于考勤打卡，以下描述说明正确的是()。(U分/1.5分)", "options": {"A": "虚拟定位打卡属于严重不诚信行为，按公司制度应予以开除", "B": "迟到早退后，按正常上下班时间申请补卡的行为属于严重不诚信行为，按公司制度应予以开除", "C": "远程办公时，外网云桌面时长可以低于日出勤标准工时(一般为7.5h)", "D": "代打卡和被代打卡人员均属于严重不诚信行为，按公司制度应予以开除"}, "answer": ["A", "B", "D"], "explanation": "", "score": 4, "topics": ["人力资源"]}, {"id": "final_494", "type": "judge", "question": "《关于信息安全“十禁”红线行为的重申》:严禁系统管理员未经授权，私自给自己或其他用户分配系统权限、私自查看或下载系统中的涉密信息。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 4, "topics": ["6S管理", "人力资源", "质量安全"]}, {"id": "final_13", "type": "single", "question": "海外大区董事长的第一绩效目标是?()", "options": {"A": "协调", "B": "赋能", "C": "经营目标", "D": "客户满意度F?"}, "answer": "C", "explanation": "", "score": 3, "topics": ["人力资源", "全球化"]}, {"id": "final_26", "type": "single", "question": "一般情况下，三一的关键岗和核心岗每()组织一次绩效考核。", "options": {"A": "季度", "B": "月度", "C": "年度", "D": "半年度"}, "answer": "D", "explanation": "", "score": 3, "topics": ["人力资源"]}, {"id": "final_40", "type": "multi", "question": "发放与年度绩效奖金等额的中长期激励的岗位()。", "options": {"A": "经营管理-关键岗", "B": "研发核心岗", "C": "经营管理岗-经理", "D": "研发关键岗Uwi区入", "E": "经营管理岗-高级经理"}, "answer": ["A", "B", "D", "E"], "explanation": "", "score": 3, "topics": ["人力资源"]}, {"id": "final_47", "type": "multi", "question": "以下关于薪酬福利的说法正确的是()。", "options": {"B": "某员工表现出色，1月份涨薪后，5月份因完成一个重大项目，可以再次涨薪。一般情况下，试用期工资标准为基本工资的80%", "C": "年度绩效为A,则其绩效调薪幅度最高可以达到35%", "D": "从国内岗位转到海外时，可以突破涨薪周期的限制"}, "answer": ["B", "D"], "explanation": "", "score": 3, "topics": ["人力资源", "全球化"]}, {"id": "final_290", "type": "single", "question": "海外大区董事长的第一绩效目标是?()/ A协调", "options": {"B": "客户满意度", "C": "经营目标", "D": "赋能"}, "answer": "C", "explanation": "", "score": 3, "topics": ["人力资源", "全球化"]}, {"id": "final_314", "type": "single", "question": "一般情况下，三一的关键岗和核心岗每()组织一次绩效考核。AA月度", "options": {"B": "半年度", "C": "季度", "D": "年度"}, "answer": "B", "explanation": "", "score": 3, "topics": ["人力资源"]}, {"id": "final_405", "type": "multi", "question": "根据各岗位重要程度，纵向可分为三类()。", "options": {"A": "核心岗", "B": "关键岗", "C": "专员岗", "D": "支持岗"}, "answer": ["A", "B", "D"], "explanation": "", "score": 3, "topics": ["人力资源"]}, {"id": "final_4", "type": "single", "question": "公司实施无感考勤，一般情况下，需要主动用手机打卡的情形是()。", "options": {"A": "园区停电", "B": "早上开车进入园区", "C": "上班时通过闸机，直接去会议室参会，没有登录云桌面", "D": "在内网工作到21:00,下班时乘坐同事车辆出园区"}, "answer": "A", "explanation": "", "score": 2, "topics": ["人力资源"]}, {"id": "final_7", "type": "single", "question": "2019年10月1日国庆节晚天安门广场升起巨幅国旗，使用了三一的哪个产品?", "options": {"A": "履带起重机", "B": "汽车起重机", "C": "泵车", "D": "挖掘机"}, "answer": "B", "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_12", "type": "single", "question": "关于信息安全，以下说法正确是()。", "options": {"A": "不要轻易打开邮件中的超链接，先确认发件人是否正确", "B": "临时离开计算机时无需锁屏，因为公司电脑设置了自动休眠", "C": "电脑安全是IT部门的事情，与我无关", "D": "杀毒软件和操作系统的补丁与我工作无关，有没有无所谓"}, "answer": "A", "explanation": "", "score": 2, "topics": ["6S管理", "质量安全"]}, {"id": "final_14", "type": "single", "question": "《研发信息安全管理制度》主要是()。", "options": {"A": "确保计算机信息的安全", "B": "确保集团图纸资料、技术文件等研发信息的安全", "C": "保证物流通畅，保护公司财产安全", "D": "确保机要档案的安全"}, "answer": "B", "explanation": "", "score": 2, "topics": ["6S管理", "质量安全"]}, {"id": "final_20", "type": "single", "question": "下列关于6s的说法，错误的是?", "options": {"A": "地面应无灰尘、无油污", "B": "大门悬挂的安全标志是全集团统一的不能更改", "C": "配电柜表面见本色、无灰尘、无油污", "D": "设备无漏油、漏水、漏气情况。"}, "answer": "B", "explanation": "", "score": 2, "topics": ["6S管理", "质量安全"]}, {"id": "final_21", "type": "single", "question": "中国核电穹顶与风电吊装首选设备是()。", "options": {"A": "全地面起重机", "B": "塔式起重机", "C": "履带起重机", "D": "汽车起重机"}, "answer": "C", "explanation": "", "score": 2, "topics": ["质量安全", "主营产品"]}, {"id": "final_31", "type": "single", "question": "目前，公司薪酬体系的基本特征是()。", "options": {"A": "以岗定薪以人定薪", "B": "IN级中兹△C 以职级定薪", "D": "以能力与资历定薪"}, "answer": "A", "explanation": "", "score": 2, "topics": ["人力资源"]}, {"id": "final_32", "type": "single", "question": "以下不属于集团海外业务平台组织的是?", "options": {"A": "大区事业部", "B": "国区平台公司", "C": "海外经营总部", "D": "海外事业部"}, "answer": "D", "explanation": "20 标位置酒称具点而子的一个党π地培部", "score": 2, "topics": ["全球化"]}, {"id": "final_52", "type": "multi", "question": "国区全称“国区平台公司”,是()三者一体的区域平台。", "options": {"A": "指导", "B": "监督", "C": "经营", "D": "赋能"}, "answer": ["B", "C", "D"], "explanation": "", "score": 2, "topics": ["全球化"]}, {"id": "final_55", "type": "multi", "question": "以下哪两项属于三一重机的主营业务?(", "options": {"A": "铣刨机", "B": "轮式装载机", "C": "摊铺机", "D": "挖掘机"}, "answer": ["B", "D"], "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_58", "type": "judge", "question": "公文都是应用文，慎重使用问号、感叹号等表达强烈感情的标点符号。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 2, "topics": ["公文写作"]}, {"id": "final_73", "type": "single", "question": "三一重工参加智利矿难救援使用的是哪款产品?", "options": {"A": "泵车", "B": "挖掘机", "C": "汽车起重机", "D": "履带起重机"}, "answer": "D", "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_78", "type": "single", "question": "目前，与福利相挂钩的是()。", "options": {"A": "工龄", "B": "岗级", "C": "职级", "D": "职称"}, "answer": "C", "explanation": "", "score": 2, "topics": ["人力资源"]}, {"id": "final_80", "type": "single", "question": "可以吊装行驶的轮式起重机是()。塔式起重机", "options": {"B": "越野起重机", "C": "汽车起重机", "D": "全地面起重机"}, "answer": "B", "explanation": "", "score": 2, "topics": ["质量安全", "主营产品"]}, {"id": "final_92", "type": "single", "question": "国内工程机械市场中，用途最广泛，占工程机械总销量超过一半的产品是()。", "options": {"A": "路面机械", "B": "起重机", "C": "挖掘机", "D": "混凝土机械"}, "answer": "C", "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_97", "type": "single", "question": "三一什么指数成为国务院案头的“中国基建晴雨表”?", "options": {"A": "挖掘机", "B": "起重机", "C": "煤炭机械", "D": "混凝土机械"}, "answer": "A", "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_102", "type": "single", "question": "员工违反保密协议约定的保密义务给公司造成损失的，公司有权解除劳动合同，同时员工应当承担赔偿责任。涉嫌违法犯罪的()。", "options": {"A": "开除处理", "B": "罚款", "C": "依法追究其刑事责任", "D": "通知家属"}, "answer": "C", "explanation": "", "score": 2, "topics": ["公文写作", "财务报销"]}, {"id": "final_106", "type": "multi", "question": "下列浏览器中，哪两项能兼容大部分公司应用系统?", "options": {"A": "谷歌浏览器", "B": "IE11浏览器", "C": "QQ浏览器", "D": "360安全浏览器"}, "answer": ["A", "B"], "explanation": "", "score": 2, "topics": ["6S管理", "质量安全"]}, {"id": "final_112", "type": "multi", "question": "合同需要注意的条件有()。", "options": {"A": "合同章", "B": "付款方式", "C": "合同价格", "D": "甲乙双方或三方完整名称"}, "answer": ["A", "B", "C", "D"], "explanation": "4F1.5", "score": 2, "topics": ["财务报销"]}, {"id": "final_117", "type": "multi", "question": "以下哪两项属于三一重机的主营业务?()", "options": {"A": "摊铺机", "B": "轮式装载机", "C": "铣刨机", "D": "挖掘机"}, "answer": ["B", "D"], "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_162", "type": "single", "question": "目前，与福利相挂钩的是()。7*P4R321R1√1Hx0", "options": {"A": "岗级", "B": "职级", "C": "工龄", "D": "职称"}, "answer": "B", "explanation": "", "score": 2, "topics": ["人力资源"]}, {"id": "final_165", "type": "single", "question": "可以吊装行驶的轮式起重机是()。", "options": {"A": "塔式起重机", "B": "全地面起重机", "C": "越野起重机", "D": "汽车起重机"}, "answer": "C", "explanation": "", "score": 2, "topics": ["质量安全", "主营产品"]}, {"id": "final_174", "type": "single", "question": "研发核心岗，年度绩效评价为B,那么他的年度绩效奖金为()。", "options": {"A": "4个月基本工资", "B": "2个月基本工资C 1个月基本工资", "D": "6个月基本工资"}, "answer": "A", "explanation": "", "score": 2, "topics": ["人力资源"]}, {"id": "final_180", "type": "multi", "question": "以下哪两项属于海外平台组织主要履行的职责?()", "options": {"A": "监控R销佳作战", "B": "销售作战", "C": "经营赋能"}, "answer": ["A", "C"], "explanation": "", "score": 2, "topics": ["全球化"]}, {"id": "final_184", "type": "multi", "question": "PAT.A 1个30720", "options": {"A": "某员工表现出色，1月份涨薪后，5月份因木只土衣巩山口，1分MNw加，mJ", "B": "完成一个重大项目，可以再次涨薪。一般情况下，试用期工资标准为基本工资的80%", "C": "从国内岗位转到海外时，可以突破涨薪周期的限制", "D": "年度绩效为A,则其绩效调薪幅度最高可以达到35%"}, "answer": ["B", "C"], "explanation": "", "score": 2, "topics": ["人力资源", "全球化"]}, {"id": "final_189", "type": "multi", "question": "以下哪两项属于三一重机的主营业务?()10分/15分)", "options": {"A": "摊铺机", "B": "轮式装载机", "C": "铣刨机", "D": "挖掘机"}, "answer": ["B", "D"], "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_283", "type": "judge", "question": "公司实施无感考勤，员工无须主动去打卡。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 2, "topics": ["人力资源"]}, {"id": "final_285", "type": "judge", "question": "根据集团信息安全管理规定，即使分配权限后，也无法直接在飞书移动端编辑文档。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "score": 2, "topics": ["6S管理", "质量安全"]}, {"id": "final_356", "type": "judge", "question": "大区事业部和国区平台公司，都是经营、赋能、监督三者一体的平台。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 2, "topics": ["全球化"]}, {"id": "final_358", "type": "single", "question": "2019年10月1日国庆节晚天安门广场升起巨幅国旗，使用了三一的哪个产品?A A泵车", "options": {"B": "汽车起重机", "C": "履市起里机", "D": "挖掘机"}, "answer": "B", "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_451", "type": "single", "question": "三一什么指数成为国务院案头的”中国基建晴雨表”?", "options": {"A": "挖掘机", "B": "起重机", "C": "煤炭机械", "D": "混凝土机械"}, "answer": "A", "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_484", "type": "multi", "question": "以下哪两项属于三一重机的主营业务?(A", "options": {"A": "铣刨机", "B": "挖掘机", "C": "轮式装载机", "D": "摊铺机"}, "answer": ["B", "C"], "explanation": "", "score": 2, "topics": ["主营产品"]}, {"id": "final_497", "type": "judge", "question": "经营目标是国区董事长的第一绩效目标。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "score": 2, "topics": ["人力资源", "全球化"]}, {"id": "final_10", "type": "single", "question": "当前集团第一大战略是()。", "options": {"A": "数智化", "B": "低碳化", "C": "全球化", "D": "国际化"}, "answer": "C", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_15", "type": "single", "question": "驻外人员报账要求()。", "options": {"A": "业务完毕后十个工作日内报账", "B": "每月20日报销上月所有费用", "C": "业务完毕后一个月内报账", "D": "业务完毕后十天报账"}, "answer": "B", "explanation": "", "score": 1, "topics": ["财务报销"]}, {"id": "final_19", "type": "single", "question": "2019年10月，董事长在集团经营会议中强上《工工MTno1 工法子去”L2调，“天无日不明，人无信不立”,经营是要建立在相互信任的基础上的。公司高管、经营者特别是关键岗核心人员，“故意造假的()”,这条要成为员工入司标准，经营最严重的问题是造假、不诚信。", "options": {"A": "一律降职", "B": "一律法办", "C": "一律开除", "D": "一律罚款"}, "answer": "C", "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_25", "type": "single", "question": "2021年三一挖机海外销量超越卡特成为世界第一，销量为()。", "options": {"A": "9万", "B": "8万", "C": "12万", "D": "10万"}, "answer": "D", "explanation": "一", "score": 1, "topics": ["全球化"]}, {"id": "final_27", "type": "single", "question": "张三的三一工龄5年，三一之外企业工龄8年，则张三的年休假应该()天。", "options": {"A": "5", "B": "10", "C": "20", "D": "15"}, "answer": "B", "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_34", "type": "single", "question": "作为公文的落款，格式正确的是?", "options": {"A": "二零一八年九月三日", "B": "二0一八年九月三日", "C": "2018-9-3∩2018年0日2H", "D": "2018年9月3日"}, "answer": "D", "explanation": "", "score": 1, "topics": ["公文写作"]}, {"id": "final_37", "type": "single", "question": "以下不属于事业部海外精兵承担销售作战职能范畴的是?", "options": {"A": "渠道开发", "B": "营销风控", "C": "配件供应n化去同心", "D": "货款回收"}, "answer": "C", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_42", "type": "multi", "question": "以下哪三项属于混凝土机械系列产品?()", "options": {"A": "运输设备", "B": "挖掘机械", "C": "泵送设备", "D": "搅拌设备"}, "answer": ["A", "C", "D"], "explanation": "", "score": 1, "topics": ["主营产品"]}, {"id": "final_44", "type": "multi", "question": "自驾可用什么发票报账?", "options": {"A": "停车费", "B": "油耗", "C": "通行费", "D": "充值油卡"}, "answer": ["A", "B", "C"], "explanation": "", "score": 1, "topics": ["财务报销"]}, {"id": "final_49", "type": "multi", "question": "关键岗对外投资申报事项包括()。", "options": {"A": "本人或以他人名义，以承包/租赁等模式经商办企业", "B": "本人开设账户用于炒期货、贵金属等", "C": "本人的直系亲属以独自或与他人合资/合股等模式经商办企业且与三一集团有限公司下属公司存在业务交易/或与三一经营业务存在竞争关系", "D": "本人或以他人名义，独自或与他人合资/合股设立公司"}, "answer": ["A", "C", "D"], "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_50", "type": "multi", "question": "下面哪些是发票需要注意事项?", "options": {"A": "公司简称", "B": "完整的纳税识别号", "C": "发票专用章", "D": "完整的公司名称"}, "answer": ["B", "C", "D"], "explanation": "", "score": 1, "topics": ["财务报销"]}, {"id": "final_53", "type": "multi", "question": "以下哪三项属于海外平台组织十大公共职能范畴?()", "options": {"A": "渠道开发", "B": "融资", "C": "服务维修", "D": "配件供应"}, "answer": ["B", "C", "D"], "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_54", "type": "multi", "question": "调休生成需符合以下什么条件?", "options": {"A": "18级及以下", "B": "加班超过4小时", "C": "有打卡记录", "D": "加班申请获批"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_56", "type": "judge", "question": "连续签订两次劳动合同后，第三次续签时签订无固定劳动合同。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 1, "topics": ["财务报销"]}, {"id": "final_57", "type": "judge", "question": "海外经营总部对事业部海外营销公司及海外事业部具有虚线管理关系。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_61", "type": "judge", "question": "水电费、房租需注明报销月份。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 1, "topics": ["财务报销"]}, {"id": "final_63", "type": "judge", "question": "三一二十年的海外经验教训共识是“以我为主、本土经营、服务先行”。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_69", "type": "single", "question": "目前，公司新酬体系的基本特征是()。", "options": {"A": "以岗定薪", "B": "以职级定薪", "C": "以能力与资历定薪", "D": "以人定薪"}, "answer": "A", "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_70", "type": "single", "question": "目前三一划分了多少个海外大区?", "options": {"A": "26", "B": "25", "C": "37VVI", "D": "52"}, "answer": "A", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_71", "type": "single", "question": "下列属于“请示”结尾正确的是()", "options": {"A": "当否?请批准为感!", "B": "妥否?请批示。", "C": "妥否，请批准!", "D": "妥否，请批准。"}, "answer": "D", "explanation": "", "score": 1, "topics": ["公文写作"]}, {"id": "final_74", "type": "single", "question": "2019年10月，董事长在集团经营会议中强调，“天无日不明，人无信不立”,经营是要建立在相互信任的基础上的。公司高管、经营者特别是关键岗核心人员，“故意造假的()”,这条要成为员工入司标准，经营最严重的问题是造假、不诚信。", "options": {"A": "一律降职", "B": "一律罚款", "C": "一律开除", "D": "一律法办"}, "answer": "C", "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_77", "type": "single", "question": "目前集团海外共设置有()个大区事业部?A 7", "options": {"B": "6", "C": "9", "D": "8"}, "answer": "D", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_81", "type": "single", "question": "18级员工出差一般地区可报销多少住宿费?", "options": {"A": "300n", "B": "400", "C": "450", "D": "350"}, "answer": "A", "explanation": "RdT H", "score": 1, "topics": ["财务报销"]}, {"id": "final_89", "type": "single", "question": "以下不属于集团本次设立的海外大区平台组织的是?", "options": {"A": "中东北非大区", "B": "亚太大区", "C": "拉美大区", "D": "中亚大区"}, "answer": "D", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_95", "type": "single", "question": "三一履带式起重机最大起重量是()吨。", "options": {"A": "4500", "B": "3000", "C": "5000", "D": "3600"}, "answer": "A", "explanation": "", "score": 1, "topics": ["主营产品"]}, {"id": "final_100", "type": "single", "question": "在三一，员工必须职级达到()级，才可申请企业版滴滴权限?", "options": {"A": "24", "B": "19", "C": "22", "D": "18"}, "answer": "B", "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_104", "type": "single", "question": "超过()元的对公费用需要签订合同。", "options": {"A": "10000", "B": "15000", "C": "20000", "D": "5000"}, "answer": "A", "explanation": "", "score": 1, "topics": ["财务报销"]}, {"id": "final_109", "type": "multi", "question": "公文的特点是()。", "options": {"A": "规范格式N机心1□V", "B": "办理公务", "C": "应用文", "D": "有法定效力"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 1, "topics": ["公文写作"]}, {"id": "final_110", "type": "multi", "question": "随着软件版权在立法和执行力度趋向完善和严厉，我们在日常办公中应该如何做?", "options": {"A": "使用的软件一律从公司提供的软件共享目录获取，不私自通过互联网下载安装", "B": "依据软件标准清单定义的使用范围、岗位选择安装软件，超范围安装需提交申请审批", "C": "公司PC数量、软件安装记录、软件名称等相关信息严格保密", "D": "将破解版软件在公司内部分享使用"}, "answer": ["A", "B", "C"], "explanation": "", "score": 1, "topics": ["公文写作"]}, {"id": "final_113", "type": "multi", "question": "《问责制度》中，以下属于非主观情形的有()。", "options": {"A": "决策时提出反对意见", "B": "公司政策、文件、岗位职责等无明确要求", "C": "其他可认定为非主观故意情形", "D": "人岗不匹配，不了解真实情况"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_114", "type": "multi", "question": "布局新业务包含哪些业务?()", "options": {"A": "伸缩臂叉车", "B": "重卡", "C": "装载机", "D": "风电"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 1, "topics": ["主营产品"]}, {"id": "final_118", "type": "multi", "question": "以下哪三项属于三一重装的产品?()1U.YA I明P—以内」.玉衣u21 Hu; ( /", "options": {"A": "采煤机", "B": "液压支架", "C": "挖掘机", "D": "掘进机"}, "answer": ["A", "B", "D"], "explanation": "", "score": 1, "topics": ["主营产品"]}, {"id": "final_122", "type": "multi", "question": "申请居家线上办公，需通过门户网站上“人开xi1 9T力资源”下的“WFH 远程办公”完成认证，包括()。", "options": {"A": "员工涉密权限", "B": "独立办公空间", "C": "线上办公技能", "D": "家庭网速"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_124", "type": "multi", "question": "员工与公司解除或终止劳动合同之日起二年内不得自行开展与公司相竞争的业务，包括()。", "options": {"A": "不得生产、销售公司已有产品的同类产品", "B": "不得生产、销售公司已有产品的同类产品的配件", "C": "不得开展其他与公司相竞争的业务!E", "D": "不得以公司的管理模式和制度为内容向其他单位提供咨询服务"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 1, "topics": ["财务报销"]}, {"id": "final_129", "type": "judge", "question": "整理的含义区分“要”与“不要”的物品、将不必要的物品清理掉。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 1, "topics": ["6S管理"]}, {"id": "final_133", "type": "judge", "question": "附件名称后不加标点符号。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 1, "topics": ["公文写作"]}, {"id": "final_134", "type": "judge", "question": "各事业部海外营销公司负责产品的售前、售中、售后全过程支持，进行国际订单管理、市场推广、产品认证。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_135", "type": "judge", "question": "25年海外销售中期目标是“150+50”亿美元。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_136", "type": "judge", "question": "当接到软件厂商或代理律所关于软件版权的法务通知与询问时，标准回答是：“您的问题我已经记录，我会将情况汇报上去，并尽快协调负责人与您对接，谢谢”。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "88 答题卡", "score": 1, "topics": ["公文写作"]}, {"id": "final_138", "type": "single", "question": "三一出口的首款设备是什么?", "options": {"A": "泵车", "B": "平地机", "C": "起重机", "D": "挖机"}, "answer": "B", "explanation": "", "score": 1, "topics": ["主营产品"]}, {"id": "final_144", "type": "single", "question": "港机事业部主要坐落在()。", "options": {"A": "珠海", "B": "沈阳", "C": "新疆", "D": "上海"}, "answer": "A", "explanation": "", "score": 1, "topics": ["主营产品"]}, {"id": "final_151", "type": "single", "question": "目前集团海外共设置有()个大区事业部?", "options": {"A": "6", "B": "9", "C": "8", "D": "7"}, "answer": "C", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_169", "type": "single", "question": "以下不属于集团本次设立的海外大区平台组织的是?△中亚大区", "options": {"A": "中业大区", "B": "中东北非大区", "C": "拉美大区", "D": "亚太大区"}, "answer": "A", "explanation": "", "score": 1, "topics": ["全球化"]}, {"id": "final_172", "type": "single", "question": "以下哪项不是实施6S对相关者的好处?", "options": {"A": "员工满意", "B": "社会满意", "C": "投资者满意", "D": "客户满意", "E": "企业满意"}, "answer": "E", "explanation": "", "score": 1, "topics": ["6S管理"]}, {"id": "final_179", "type": "multi", "question": "6S实施技巧包括()", "options": {"A": "检查表", "B": "评比结果揭示", "C": "定点摄影", "D": "红牌作战T!"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 1, "topics": ["6S管理"]}, {"id": "final_183", "type": "multi", "question": "申请居家线上办公，需通过门户网站上“人力资源”下的“WFH 远程办公“完成认证，包括()。", "options": {"A": "独立办公空间", "B": "员工涉密权限", "C": "家庭网速", "D": "线上办公技能"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_185", "type": "multi", "question": "公文的特点是()。ASP1 NMA", "options": {"A": "应用文", "B": "规范格式", "C": "办理公务", "D": "有法定效力"}, "answer": ["A", "B", "C", "D"], "explanation": "MVCEVTWI*1.5", "score": 1, "topics": ["公文写作"]}, {"id": "final_194", "type": "multi", "question": "以下哪三项属于问责的种类?()。", "options": {"A": "罚款", "B": "警告", "C": "辞退", "D": "记过"}, "answer": ["B", "C", "D"], "explanation": "", "score": 1, "topics": ["人力资源"]}, {"id": "final_197", "type": "multi", "question": "实施6S对企业的好处有()。", "options": {"A": "减少浪费", "B": "提高品质", "C": "提升员工归属感", "D": "提升企业形象", "E": "提升效率"}, "answer": ["A", "B", "C", "D", "E"], "explanation": "", "score": 1, "topics": ["6S管理"]}, {"id": "final_199", "type": "multi", "question": "起重机械包括()。", "options": {"A": "履带起重机", "B": "轮式起重机", "C": "随车起重机", "D": "塔式起重机"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 1, "topics": ["主营产品"]}, {"id": "final_200", "type": "multi", "question": "以下哪三项属于三一重装的产品?()", "options": {"A": "掘进机", "B": "挖掘机", "C": "液压支架", "D": "采煤机"}, "answer": ["A", "C", "D"], "explanation": "", "score": 1, "topics": ["主营产品"]}, {"id": "final_203", "type": "judge", "question": "履带起重机比轮式起重机更适合大作业半径、大起重量、安装高度高的场合。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 1, "topics": ["主营产品"]}, {"id": "final_217", "type": "single", "question": "港机事业部主要坐落在()。A新疆", "options": {"B": "沈阳", "C": "上海", "D": "珠海(1刀/1刀)(1分/1分)"}, "answer": "D", "explanation": "", "score": 1, "topics": ["主营产品"]}];
+let currentQuestions = [];
+let currentIndex = 0;
+let userAnswers = {};
+let showResults = false;
+
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function startMode(mode) {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    if (mode === 'all') currentQuestions = [...allQuestions];
+    else if (mode === 'random30') currentQuestions = shuffle(allQuestions).slice(0, 30);
+    else if (mode === 'random50') currentQuestions = shuffle(allQuestions).slice(0, 50);
+    
+    currentIndex = 0;
+    userAnswers = {};
+    showResults = false;
+    document.getElementById('scoreDisplay').style.display = 'block';
+    document.getElementById('navButtons').style.display = 'flex';
+    document.getElementById('total').textContent = currentQuestions.length;
+    updateScore();
+    renderQuestion();
+}
+
+function getTypeLabel(type) {
+    return {single: '单选题', multi: '多选题', judge: '判断题'}[type] || type;
+}
+
+function renderQuestion() {
+    const q = currentQuestions[currentIndex];
+    const container = document.getElementById('quizContainer');
+    const userAnswer = userAnswers[q.id];
+    const isAnswered = userAnswer !== undefined;
+    
+    let optionsHtml = '';
+    if (q.type === 'judge') {
+        optionsHtml = `
+            <div class="option ${isAnswered && showResults ? (q.answer === '正确' || q.answer === 'A' ? 'correct' : (userAnswer === '正确' || userAnswer === 'A' ? 'wrong' : '')) : ''} ${userAnswer === '正确' ? 'selected' : ''}" onclick="selectOption('正确')">
+                <span class="option-label">✓</span><span>正确</span>
+            </div>
+            <div class="option ${isAnswered && showResults ? (q.answer === '错误' || q.answer === 'B' ? 'correct' : (userAnswer === '错误' || userAnswer === 'B' ? 'wrong' : '')) : ''} ${userAnswer === '错误' ? 'selected' : ''}" onclick="selectOption('错误')">
+                <span class="option-label">✗</span><span>错误</span>
+            </div>
+        `;
+    } else {
+        const answerArr = q.answer.split(',').map(a => a.trim());
+        for (const [key, value] of Object.entries(q.options)) {
+            const isSelected = userAnswer && userAnswer.includes(key);
+            const isCorrect = answerArr.includes(key);
+            let cls = '';
+            if (isAnswered && showResults) {
+                if (isCorrect) cls = 'correct';
+                else if (isSelected) cls = 'wrong';
+            } else if (isSelected) {
+                cls = 'selected';
+            }
+            optionsHtml += `
+                <div class="option ${cls}" onclick="selectOption('${key}')">
+                    <span class="option-label">${key}</span><span>${value}</span>
+                </div>
+            `;
+        }
+    }
+
+    const topicsHtml = q.topics && q.topics.length > 0 
+        ? '<div class="q-topics">' + q.topics.map(t => `<span class="q-topic">${t}</span>`).join('') + '</div>'
+        : '';
+
+    const explanationHtml = q.explanation 
+        ? `<div class="explanation ${isAnswered && showResults ? 'show' : ''}"><b>解析：</b>${q.explanation}</div>`
+        : '';
+
+    container.innerHTML = `
+        <div class="question-card">
+            <div class="q-header">
+                <span class="q-number">第 ${currentIndex + 1} 题 / 共 ${currentQuestions.length} 题</span>
+                <span class="q-type">${getTypeLabel(q.type)}</span>
+            </div>
+            ${topicsHtml}
+            <div class="q-text">${q.question}</div>
+            <div class="options">${optionsHtml}</div>
+            ${explanationHtml}
+        </div>
+    `;
+
+    // Update progress bar
+    const progress = (currentIndex + 1) / currentQuestions.length * 100;
+    document.getElementById('resultBar').style.width = progress + '%';
+}
+
+function selectOption(option) {
+    const q = currentQuestions[currentIndex];
+    if (showResults) return;
+
+    if (q.type === 'multi') {
+        let current = userAnswers[q.id] || '';
+        if (current.includes(option)) {
+            current = current.replace(option, '').replace(',,', ',').replace(/^,|,$/g, '');
+        } else {
+            current = current ? current + ',' + option : option;
+            current = current.split(',').sort().join(',');
+        }
+        userAnswers[q.id] = current || undefined;
+    } else {
+        userAnswers[q.id] = option;
+    }
+    
+    renderQuestion();
+}
+
+function checkAnswer() {
+    const q = currentQuestions[currentIndex];
+    const userAnswer = userAnswers[q.id];
+    if (!userAnswer) return false;
+    
+    const correctAnswer = q.answer;
+    if (q.type === 'judge') {
+        return (userAnswer === '正确' && (correctAnswer === '正确' || correctAnswer === 'A')) ||
+               (userAnswer === '错误' && (correctAnswer === '错误' || correctAnswer === 'B'));
+    } else if (q.type === 'multi') {
+        const userArr = userAnswer.split(',').sort().join(',');
+        const correctArr = correctAnswer.split(',').map(a => a.trim()).sort().join(',');
+        return userArr === correctArr;
+    } else {
+        return userAnswer === correctAnswer;
+    }
+}
+
+function updateScore() {
+    let answered = 0, correct = 0, wrong = 0;
+    for (const q of currentQuestions) {
+        if (userAnswers[q.id] !== undefined) {
+            answered++;
+            // Check if correct
+            const userAnswer = userAnswers[q.id];
+            const correctAnswer = q.answer;
+            let isCorrect = false;
+            if (q.type === 'judge') {
+                isCorrect = (userAnswer === '正确' && (correctAnswer === '正确' || correctAnswer === 'A')) ||
+                           (userAnswer === '错误' && (correctAnswer === '错误' || correctAnswer === 'B'));
+            } else if (q.type === 'multi') {
+                const userArr = userAnswer.split(',').sort().join(',');
+                const correctArr = correctAnswer.split(',').map(a => a.trim()).sort().join(',');
+                isCorrect = userArr === correctArr;
+            } else {
+                isCorrect = userAnswer === correctAnswer;
+            }
+            if (isCorrect) correct++;
+            else wrong++;
+        }
+    }
+    document.getElementById('answered').textContent = answered;
+    document.getElementById('correct').textContent = correct;
+    document.getElementById('wrong').textContent = wrong;
+}
+
+function nextQuestion() {
+    const q = currentQuestions[currentIndex];
+    if (!showResults && userAnswers[q.id] !== undefined) {
+        showResults = true;
+        updateScore();
+        renderQuestion();
+        return;
+    }
+    
+    if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        showResults = false;
+        renderQuestion();
+    }
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        showResults = true;
+        renderQuestion();
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if (currentQuestions.length === 0) return;
+    if (e.key === 'ArrowRight') nextQuestion();
+    else if (e.key === 'ArrowLeft') prevQuestion();
+    else if (e.key >= '1' && e.key <= '9') {
+        const q = currentQuestions[currentIndex];
+        if (q.type !== 'judge') {
+            const keys = Object.keys(q.options);
+            const idx = parseInt(e.key) - 1;
+            if (idx < keys.length) selectOption(keys[idx]);
+        }
+    }
+});
+</script>
+</body>
+</html>
