@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目管理 · 核心100题</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+.container { max-width: 600px; margin: 0 auto; }
+.header { text-align: center; color: white; margin-bottom: 20px; }
+.header h1 { font-size: 22px; margin-bottom: 6px; }
+.header .sub { font-size: 13px; opacity: 0.9; }
+.header .back {
+    display: inline-block; margin-top: 10px; padding: 6px 16px;
+    background: rgba(255,255,255,0.2); border-radius: 20px;
+    color: white; text-decoration: none; font-size: 13px;
+}
+.badge {
+    display: inline-block; padding: 4px 12px; background: rgba(255,255,255,0.3);
+    border-radius: 12px; font-size: 12px; margin-top: 8px;
+}
+.mode-selector {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;
+}
+.mode-btn {
+    padding: 14px 10px; background: rgba(255,255,255,0.15); color: white;
+    border: 2px solid transparent; border-radius: 12px; cursor: pointer;
+    font-size: 13px; text-align: center; transition: all 0.2s;
+}
+.mode-btn:hover { background: rgba(255,255,255,0.25); }
+.mode-btn.active { background: white; color: #f5576c; border-color: white; font-weight: 600; }
+.mode-btn .num { font-size: 20px; font-weight: 700; display: block; margin-bottom: 4px; }
+.quiz-card {
+    background: white; border-radius: 16px; padding: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+}
+.progress-info {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; font-size: 13px; color: #999;
+}
+.progress-bar {
+    height: 6px; background: #eee; border-radius: 3px; margin-bottom: 20px; overflow: hidden;
+}
+.progress-fill {
+    height: 100%; background: linear-gradient(90deg, #f093fb, #f5576c);
+    border-radius: 3px; transition: width 0.3s;
+}
+.question-num { color: #f5576c; font-weight: 600; font-size: 13px; margin-bottom: 8px; }
+.question-text { font-size: 16px; line-height: 1.7; margin-bottom: 20px; font-weight: 500; }
+.option {
+    padding: 14px 16px; border: 2px solid #eee; border-radius: 10px;
+    margin-bottom: 10px; cursor: pointer; transition: all 0.2s;
+    font-size: 14px; line-height: 1.6;
+}
+.option:hover { border-color: #f093fb; background: #fff5f8; }
+.option.selected { border-color: #f5576c; background: #fff5f8; }
+.option.correct { border-color: #10b981; background: #ecfdf5; }
+.option.wrong { border-color: #ef4444; background: #fef2f2; }
+.option-label {
+    display: inline-block; width: 24px; height: 24px; line-height: 24px;
+    text-align: center; background: #f3f4f6; border-radius: 50%;
+    font-size: 12px; font-weight: 600; margin-right: 10px;
+}
+.option.selected .option-label { background: #f5576c; color: white; }
+.option.correct .option-label { background: #10b981; color: white; }
+.option.wrong .option-label { background: #ef4444; color: white; }
+.explanation {
+    margin-top: 16px; padding: 14px; background: #fef9c3; border-radius: 10px;
+    font-size: 13px; line-height: 1.6; display: none;
+}
+.explanation.show { display: block; }
+.explanation b { color: #ca8a04; }
+.actions {
+    display: flex; gap: 12px; margin-top: 20px;
+}
+.btn {
+    flex: 1; padding: 14px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary { background: linear-gradient(135deg, #f093fb, #f5576c); color: white; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: #f3f4f6; color: #666; }
+.btn-secondary:hover { background: #e5e7eb; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.result-card {
+    text-align: center; padding: 30px 0;
+}
+.result-score { font-size: 48px; font-weight: 700; color: #f5576c; }
+.result-label { font-size: 16px; color: #666; margin-bottom: 20px; }
+.result-detail {
+    display: flex; justify-content: center; gap: 20px; margin-bottom: 20px;
+}
+.result-item { text-align: center; }
+.result-item .num { font-size: 24px; font-weight: 700; }
+.result-item .label { font-size: 12px; color: #999; }
+.result-item.correct .num { color: #10b981; }
+.result-item.wrong .num { color: #ef4444; }
+.topics-tag {
+    display: inline-block; padding: 2px 8px; background: #fdf2f8;
+    color: #be185d; border-radius: 4px; font-size: 11px; margin-right: 4px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <a href="../index.html" class="back">← 返回总览</a>
+        <h1>🔥 项目管理 · 核心100题</h1>
+        <div class="sub">按老师标注考点优先级排序</div>
+        <div class="badge">从657题中精选 · 覆盖16个核心考点</div>
+    </div>
+
+    <div id="quizArea">
+        <div class="mode-selector">
+            <div class="mode-btn active" onclick="startQuiz('all', this)">
+                <span class="num" id="totalNum">100</span>全部核心题
+            </div>
+            <div class="mode-btn" onclick="startQuiz('random30', this)">
+                <span class="num">30</span>随机抽30题
+            </div>
+            <div class="mode-btn" onclick="startQuiz('random50', this)">
+                <span class="num">50</span>随机抽50题
+            </div>
+        </div>
+
+        <div class="quiz-card" id="quizCard" style="display:none;">
+            <div class="progress-info">
+                <span id="progressText">第 1 / 100 题</span>
+                <span id="scoreText">✅ 0 / ❌ 0</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 1%"></div></div>
+            <div class="question-num" id="questionType">单选题</div>
+            <div class="question-text" id="questionText"></div>
+            <div id="optionsContainer"></div>
+            <div class="explanation" id="explanation">
+                <b>考点：</b><span id="topicTags"></span>
+            </div>
+            <div class="actions">
+                <button class="btn btn-secondary" onclick="prevQuestion()" id="prevBtn">← 上一题</button>
+                <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn" disabled>下一题 →</button>
+            </div>
+        </div>
+
+        <div class="quiz-card" id="resultCard" style="display:none;">
+            <div class="result-card">
+                <div class="result-score" id="finalScore">0</div>
+                <div class="result-label">你的得分</div>
+                <div class="result-detail">
+                    <div class="result-item correct">
+                        <div class="num" id="correctCount">0</div>
+                        <div class="label">答对</div>
+                    </div>
+                    <div class="result-item wrong">
+                        <div class="num" id="wrongCount">0</div>
+                        <div class="label">答错</div>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-secondary" onclick="reviewWrong()">📝 看错题</button>
+                    <button class="btn btn-primary" onclick="restart()">🔄 再来一次</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const allQuestions = [{"id": "pm_single_103", "type": "single", "question": "项目规划的重要组成要素之一是工作分解结构（WBS），识别出为达成项目目标而必须完成的所有任务，WBS同时也是一个很好的项目范围图示。一个项目经理的任务是，在接下来的几周内，需要几个顶尖的开发人员进行工作的大型交付物。由于交付物的规模和复杂性，工作不能分配给一个人。项目经理应该先做什么？", "options": {"A": "通过变更控制程序，要求额外的开发人员加入项目组", "B": "通过使用工作分解结构（WBS）过程来分解可交付成果，使其更易于管理，以便进行任务分配", "C": "将整个可交付成果分配给第一个可用的开发人员来领导，并让他们将工作分配给其余的开发人员", "D": "将该情况作为风险列入风险登记册，确定风险影响和可能的缓解措施，并密切监测"}, "answer": "B", "explanation": "", "score": 3, "topics": ["PCTS", "WBS", "成功率四要素"]}, {"id": "pm_single_142", "type": "single", "question": "对于项目变更，变更控制过程常见步骤中，第一步需要做什么？", "options": {"A": "决定变更是否应该处理", "B": "更新项目规划", "C": "跟踪变更进度", "D": "录入变更控制日志"}, "answer": "D", "explanation": "", "score": 3, "topics": ["规划第一步", "变更控制", "成功率四要素"]}, {"id": "pm_single_269", "type": "single", "question": "项目变更过程，通常包括六个常见步骤：①将初始的变更控制信息填入你的变更控制日志；②决定变更是否应该处理；③根据修改后的规划监控变更并追踪进展；④向管理层或客户提交建议，请求审批；⑤分发更新后的规划；⑥更新项目规划；正确的顺序应该是？", "options": {"A": "②⑥③⑤④①", "B": "①②⑥③⑤④", "C": "②④⑥⑤③①", "D": "①②④⑥⑤③"}, "answer": "D", "explanation": "", "score": 3, "topics": ["变更控制", "成功率四要素", "签字"]}, {"id": "pm_multi_108", "type": "multi", "question": "项目进行过程中发现问题时，就会 发出变更请求，变更涉及范围：", "options": {"A": "政策或程序", "B": "项目范围", "C": "项目成本或预算", "D": "项目时程", "E": "项目质量"}, "answer": ["A", "B", "C", "D", "E"], "explanation": "", "score": 3, "topics": ["PCTS", "变更控制", "成功率四要素"]}, {"id": "pm_judge_51", "type": "judge", "question": "项目经理最重要的品质是与人打交道的技能。一家公司在过去几年中进行了多次人员和业务的调整，大大改善了公司的文化。一位项目经理最近被指派向一位新的项目主管报告。项目经理注意到主管的领导风格是在尽可能短的时间内完成工作，而不考虑业务和工人的影响。这引起了一些工人的抱怨。项目经理为了处理这种情况，于是找到了项目主管，向项目主管解释公司文化，反馈工人的期望，并最终与项目主管达成了一致。项目经理的做法是否正确？", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 3, "topics": ["PCTS", "三个首要", "成功率四要素"]}, {"id": "pm_judge_101", "type": "judge", "question": "运用CPM工具，找出关键路径后，可以确定范围或优先级变更对项目的影响。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 3, "topics": ["PCTS", "关键路径", "变更控制"]}, {"id": "pm_single_5", "type": "single", "question": "你已经被任命为一项新项目的项目经理，必须准备项目范围说明书，为帮助制定项目的框架，你决定制定工作分解结构以描述工作的规模和复杂程度，没有现成的工作分解结构模板可利用，为了准备工作分解结构，你首先必须", "options": {"A": "估计每个项目可交付成果的成本和使用寿命", "B": "确定项目的主要可交付成果", "C": "确定项目的每个可交付成果的组成成分", "D": "明确主要任务"}, "answer": "B", "explanation": "", "score": 2, "topics": ["PCTS", "WBS"]}, {"id": "pm_single_25", "type": "single", "question": "管理项目干系人参与过程的主要作用是：", "options": {"A": "限制干系人参与项目", "B": "鼓励干系人参与项目", "C": "提升干系人对项目支持", "D": "与干系人进行沟通"}, "answer": "C", "explanation": "", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_single_84", "type": "single", "question": "项目经理在执行层面规划时，必须确定所有实施细节，必须谨慎细致、锚铣必较。一位项目经理正在做一个有严格期限和预算限制的项目。项目经理意识到，为了赢得投标，该公司提交了一个比当地竞争对手高得多的标书，留下了一个薄薄的利润空间。不幸的是，这些变更要求使进度和预算都受到影响。项目经理应该做什么？", "options": {"A": "指导团队适应项目的变化", "B": "审查项目章程以确定商定的范围", "C": "与客户就这些变化的影响进行谈判", "D": "上报给高级管理层"}, "answer": "C", "explanation": "", "score": 2, "topics": ["变更控制", "成功率四要素"]}, {"id": "pm_single_91", "type": "single", "question": "项目团队在项目规划阶段收集需求，客户信息技术团队提交的某些需求与客户业务团队的需求冲突。应该使用下列哪一项来与干系人解决这个问题？", "options": {"A": "开展访谈", "B": "引导式研讨会", "C": "一对一沟通", "D": "执行需求头脑风暴"}, "answer": "B", "explanation": "", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_single_105", "type": "single", "question": "变更项目规划的关键在于遵循标准程序有条理地做出变更。一位被分配到一个工程建设项目的项目经理，收到了来自现场工程师的问题反馈。有几个问题与开展活动以满足时限要求有关，这影响了工作团队的安全。在审查这些问题时，项目经理意识到，工程师们并没有被授权做出决定。项目经理应该如何解决这个问题？", "options": {"A": "咨询以前的项目经理，讨论他们如何管理这些问题的。", "B": "确保所有工程师都知道，只能在他们的每周报告中提交这些问题。", "C": "把公司的愿景通过邮件发给工程师们，告诉他们必须在最后期限前完成。", "D": "向所有工程师强化公司的愿景，即对项目活动采取安全第一的方法。"}, "answer": "D", "explanation": "", "score": 2, "topics": ["变更控制", "成功率四要素"]}, {"id": "pm_single_118", "type": "single", "question": "需要应对大量变更和相关方持续参与项目应采用（）生命周期。", "options": {"A": "适应型", "B": "敏捷型", "C": "预测型", "D": "增量型"}, "answer": "A", "explanation": "", "score": 2, "topics": ["干系人", "变更控制"]}, {"id": "pm_single_122", "type": "single", "question": "在项目开展过程中，一名关键相关方被替换，新的相关方对项目成功存在很高的兴趣并拥有足够的影响力。在执行分析之后，项目经理该如何对待该新项目相关方？", "options": {"A": "监测相关方期望发生的任何变化", "B": "保持向相关方通知项目进度/状态", "C": "确保对方满意项目进度/状态", "D": "密切管理相关方的期望"}, "answer": "D", "explanation": "", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_single_129", "type": "single", "question": "如果不想遭遇“项目范围蔓延”，就有必要实施变更控制。所谓“项目范围蔓延”是指，项目变更后增加额外的工作。一个项目经理正在评估一个项目，并意识到它的挣值（EV）显示花费的成本比交付的价值高。然后，项目经理发现，团队一直在增加不属于需求的小功能。项目经理应该做什么？", "options": {"A": "要求团队专注于并只交付商定的功能。", "B": "要求增加预算，因为正在增加额外的功能。", "C": "鼓励团队继续下去，因为这最终会帮助客户。", "D": "要求产品所有者将额外的功能添加到需求中。"}, "answer": "A", "explanation": "", "score": 2, "topics": ["PCTS", "变更控制"]}, {"id": "pm_single_132", "type": "single", "question": "执行规划的人应该参与规划制定，否则，干系人可能对规划毫无承诺，他们的估计可能出错，还可能把自己的重要任务忘得一干二净。一位项目经理被派来接管一个现有的软件项目。项目经理继承了一个由关键利益相关者、主题专家(SME)和高级开发人员组成的精简团队。在与团队回顾项目状况时，项目经理观察到团队似乎缺乏方向和热情。新的项目经理应该做什么？", "options": {"A": "确保每个人都按计划完成分配的任务。", "B": "经常组织团队建设会议，更新风险登记册。", "C": "与项目发起人会面，提出项目的纠正措施。", "D": "鼓励参与决策，赋予团队权力。"}, "answer": "D", "explanation": "", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_single_139", "type": "single", "question": "在制定时程时我们会用到关键路径网络图，网络图的单个活动节点框中对应“最早完成时间”的缩写是", "options": {"A": "ES", "B": "EF", "C": "LS", "D": "LF"}, "answer": "B", "explanation": "", "score": 2, "topics": ["PCTS", "关键路径"]}, {"id": "pm_single_183", "type": "single", "question": "关于关键路径任务持续时间，说法错误的是（）？", "options": {"A": "任务持续时间都不应大幅超过4-6周", "B": "软件及工程任务持续时间不超过1-3周", "C": "无时间要求", "D": ""}, "answer": "C", "explanation": "", "score": 2, "topics": ["PCTS", "关键路径"]}, {"id": "pm_single_192", "type": "single", "question": "变更控制过程建立（），对于管理项目生命周期内大量影响项目的变更非常重要", "options": {"A": "及时性", "B": "准确性", "C": "全面性", "D": "稳定性"}, "answer": "D", "explanation": "", "score": 2, "topics": ["变更控制", "成功率四要素"]}, {"id": "pm_single_221", "type": "single", "question": "工作分解结构，当不能再分解时，通常就更容易估计时间和（）", "options": {"A": "成本", "B": "资源", "C": "顺序", "D": ""}, "answer": "A", "explanation": "", "score": 2, "topics": ["PCTS", "WBS"]}, {"id": "pm_single_235", "type": "single", "question": "项目开展过程中，在一个给定日期，项目计划完成工作的预算成本为 5万(BCWS)，实际完成工作的实际成本(ACWP)为6万，实际完成工作的预算成本(BCWP)是4万，整个项目的进度是？", "options": {"A": "进度正常低于预算", "B": "进度落后且超支", "C": "进度超前且低于预算", "D": "进度落后符合预算"}, "answer": "B", "explanation": "", "score": 2, "topics": ["PCTS", "成功率四要素"]}, {"id": "pm_single_246", "type": "single", "question": "不属于跟范围相关的变更来源：", "options": {"A": "竞争压力加剧", "B": "客户更改要求", "C": "市场条件转变", "D": "遇到工程问题"}, "answer": "A", "explanation": "", "score": 2, "topics": ["PCTS", "变更控制"]}, {"id": "pm_single_250", "type": "single", "question": "在项目挣值分析过程中，成本偏差是指：", "options": {"A": "BCWP - ACWP", "B": "BCWS-ACWP", "C": "BCWP - BCWS", "D": "BCWS-BCWP"}, "answer": "A", "explanation": "", "score": 2, "topics": ["PCTS", "成功率四要素"]}, {"id": "pm_single_256", "type": "single", "question": "关键路径的顺拟推法中，给定活动的持续时间，其余数据是根据（）推导", "options": {"A": "搭接关系", "B": "活动发生时间", "C": "开始时间", "D": "结束时间"}, "answer": "A", "explanation": "", "score": 2, "topics": ["PCTS", "关键路径"]}, {"id": "pm_single_261", "type": "single", "question": "在一个项目的用户验收阶段，业务用户识别到多个新需求，这组变更被移交至变更控制委员会，审批后，为了实施新的需求，项目经理接下来应该更新哪一项", "options": {"A": "需求管理计划", "B": "进度管理计划", "C": "范围基准和变更管理计划", "D": "变更日志和项目管理计划"}, "answer": "D", "explanation": "", "score": 2, "topics": ["变更控制", "签字"]}, {"id": "pm_single_267", "type": "single", "question": "排定时程通常就是将工作塞进两个固定的时间点之内。如果无法塞进规定时间段之内，那么我们必须采取措施来缩短关键路径。其中措施有：分配更多资源和（）。", "options": {"A": "团队建设", "B": "加班", "C": "提出变更", "D": "召开总结会议"}, "answer": "B", "explanation": "", "score": 2, "topics": ["PCTS", "关键路径"]}, {"id": "pm_single_273", "type": "single", "question": "项目开展过程中，需要增加一名团队成员，并提交了变更申请，改变更来源于：", "options": {"A": "范围", "B": "时程", "C": "预算", "D": "团队"}, "answer": "C", "explanation": "", "score": 2, "topics": ["变更控制", "成功率四要素"]}, {"id": "pm_single_321", "type": "single", "question": "在项目行政收尾阶段，哪项工作可以帮你更好理解项目绩效？", "options": {"A": "创建团队成员绩效文件", "B": "将所有报告处理完结，包括财务报告", "C": "将监管报告提交给适当的机构", "D": "总结项目完成之后的偏差数据"}, "answer": "D", "explanation": "", "score": 2, "topics": ["PCTS", "项目收尾"]}, {"id": "pm_single_349", "type": "single", "question": "可能经过数周、数月或数年你才终于进入项目尾声。你渴望和团队一起庆祝，但是你知道暂时还不行，因为你还没核验项目收尾检查单，这项活动应该在什么时间完成？", "options": {"A": "倒数第二次会议上完成（放在经验教训分析之后）", "B": "最后一次会议上。", "C": "倒数第二次会议上完成（放在经验教训分析之前）", "D": "项目收尾之后慢慢整理"}, "answer": "A", "explanation": "", "score": 2, "topics": ["PCTS", "项目收尾"]}, {"id": "pm_multi_1", "type": "multi", "question": "项目经理对干系人进行文化管理时候，社会价值体系五维度得分高的表现是：（）", "options": {"A": "依赖共识做决定", "B": "倾向于自我推销", "C": "偏好结构及可预测性", "D": "倾向于更加谦逊"}, "answer": ["B", "C"], "explanation": "", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_multi_34", "type": "multi", "question": "管理文化各异的的干系人，文化的五个维度是？", "options": {"A": "信任", "B": "权力", "C": "不确定性规避", "D": "个人主义", "E": "积极主动", "F": "时间洞察力"}, "answer": ["B", "C", "D", "E", "F"], "explanation": "", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_multi_37", "type": "multi", "question": "风险管理就是（）、（）、（）的系统化过程。", "options": {"A": "识别风险", "B": "分析风险", "C": "消除风险", "D": "应对风险"}, "answer": ["A", "B", "D"], "explanation": "", "score": 2, "topics": ["风险管理", "成功率四要素"]}, {"id": "pm_multi_46", "type": "multi", "question": "处理干系人分歧的过程包括：", "options": {"A": "理解干系人关切的问题，并明确其立场。", "B": "向干系人说明若采纳其意见，会对项目产生何种影响。", "C": "如果干系人坚持己见，提出别的方案，并说明优缺点。", "D": "转向协商，找到干系人与项目都能接受的方案。"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_multi_47", "type": "multi", "question": "风险管理就是（）、（），并作出应对的系统化过程。", "options": {"A": "识别风险", "B": "分析风险", "C": "评估风险", "D": "应对风险"}, "answer": ["A", "B"], "explanation": "", "score": 2, "topics": ["风险管理", "成功率四要素"]}, {"id": "pm_multi_56", "type": "multi", "question": "执行规划的人应参与制定规划；相关方也需要在规划阶段早期介入。以下关于参与规划的描述，正确的是（）", "options": {"A": "尽管项目团队成员被分派了特定的角色和职责，但让他们全员参与项目规划和决策仍是有益的。团队成员参与规划阶段，既可使他们对项目规划工作贡献专业技能，又可以增强他们对项目的责任感。", "B": "对于小型项目，通常由同一个团队开展项目规划和执行。这种情况下，项目在启动之后很快就会开工（规划过程组），因为执行团队参与了规划。对于大型项目，通常由项目管理团队开展大部分规划工作。在初始规划工作完成、开发（执行）阶段开始时，项目团队其他成员才参与进来。这种情况下，将随同执行过程组的相关过程召开开工会议。", "C": "相关方需要在规划阶段早期介入（有时需要在启动阶段就介入），对可交付成果的质量提出意见，以便控制质量过程能够据此评估绩效并提出必要的变更建议。", "D": "规划一旦制定完成，就应该提交给干系人签字确认。干系人是与项目有利害关系的人，包括贡献人、客户、经理及财务人员。签署就表明签字人做出了承诺，会贡献自己力量，同意工作范围，以及认可对产品的要求。"}, "answer": ["A", "B", "C", "D"], "explanation": "", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_multi_57", "type": "multi", "question": "项目风险管理是“对项目实施风险管理的（）、（）、（）、（）及（）的过程”。", "options": {"A": "计划", "B": "识别", "C": "分析", "D": "应对计划", "E": "监控与控制风险"}, "answer": ["A", "B", "C", "D", "E"], "explanation": "", "score": 2, "topics": ["风险管理", "成功率四要素"]}, {"id": "pm_multi_69", "type": "multi", "question": "变更控制过程常见的步骤包含以下那些？", "options": {"A": "录入变更控制日志", "B": "决定变更是否处理", "C": "向管理层或客户提交建议，请求审批", "D": "更新项目规划", "E": "分发更新后的规划", "F": "监控变更并追踪进度"}, "answer": ["A", "B", "C", "D", "E", "F"], "explanation": "", "score": 2, "topics": ["变更控制", "成功率四要素"]}, {"id": "pm_multi_109", "type": "multi", "question": "项目变更进行时，需要告知的干系人通常包括：", "options": {"A": "项目推动者", "B": "团队成员", "C": "选定的外部供应商", "D": "支持人员", "E": "法务人员"}, "answer": ["A", "B", "C", "D", "E"], "explanation": "", "score": 2, "topics": ["干系人", "变更控制"]}, {"id": "pm_multi_111", "type": "multi", "question": "项目变更过程中，常用的工具：", "options": {"A": "控制日志", "B": "风险矩阵", "C": "挣值分析", "D": "变更控制表单"}, "answer": ["A", "D"], "explanation": "", "score": 2, "topics": ["变更控制", "成功率四要素"]}, {"id": "pm_multi_113", "type": "multi", "question": "在项目变更来源中，属于项目范围变更的有：", "options": {"A": "客户更改要求", "B": "竞争压力加剧", "C": "市场条件转变", "D": "遇到工程问题"}, "answer": ["A", "C", "D"], "explanation": "", "score": 2, "topics": ["PCTS", "变更控制"]}, {"id": "pm_judge_4", "type": "judge", "question": "对干系人进行文化管理时，个人主义维度得分低的人，倾向于把团队价值凌驾于个人之上", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "P68", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_judge_12", "type": "judge", "question": "项目规划做出变更之前，必须得到许可。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "P56", "score": 2, "topics": ["变更控制", "成功率四要素"]}, {"id": "pm_judge_17", "type": "judge", "question": "项目经理的首要责任是，确保所有工作在预算及范围内、依照适当的质量要求按时完成，也就是必须达成 PCTS目标。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "P33", "score": 2, "topics": ["PCTS", "三个首要"]}, {"id": "pm_judge_24", "type": "judge", "question": "规划在任何时候都无需实施变更。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "P52", "score": 2, "topics": ["变更控制", "成功率四要素"]}, {"id": "pm_judge_41", "type": "judge", "question": "项目经理对于干系人进行文化管理，其中“个人主义”是干系人文化的五维度之一。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 2, "topics": ["干系人", "成功率四要素"]}, {"id": "pm_judge_61", "type": "judge", "question": "应投入一定的时间和精力与外部远距离干系人一对一互动。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 2, "topics": ["PCTS", "干系人"]}, {"id": "pm_judge_67", "type": "judge", "question": "关键路径是包含浮动时间的最短路径", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "P163", "score": 2, "topics": ["PCTS", "关键路径"]}, {"id": "pm_judge_70", "type": "judge", "question": "关键路径是网络图中的最短路径，决定项目工作最早完成时间", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "P137", "score": 2, "topics": ["PCTS", "关键路径"]}, {"id": "pm_judge_88", "type": "judge", "question": "项目变更的来源只有范围、时间、预算", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "score": 2, "topics": ["PCTS", "变更控制"]}, {"id": "pm_judge_89", "type": "judge", "question": "项目变更控制的六个步骤不包括向管理层或客户提交建议，请求审批", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "score": 2, "topics": ["变更控制", "签字"]}, {"id": "pm_judge_90", "type": "judge", "question": "成本低于预期，而进度超前：通常是因为最初规划太保守，或难度低于预期", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 2, "topics": ["PCTS", "成功率四要素"]}, {"id": "pm_judge_102", "type": "judge", "question": "WBS层级分解后，为层级任务排定时程时合适的。能管到哪一层级，就为哪一层级排定时程，规划不应详细到超出你能掌控的程度。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 2, "topics": ["WBS", "成功率四要素"]}, {"id": "pm_judge_107", "type": "judge", "question": "非关键路径上的活动因为有浮动时间或自由度，可以忽视不管。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "score": 2, "topics": ["PCTS", "关键路径"]}, {"id": "pm_judge_116", "type": "judge", "question": "组织文化不会影响建立变更控制过程及管理项目变更的方式", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "score": 2, "topics": ["变更控制", "成功率四要素"]}, {"id": "pm_judge_129", "type": "judge", "question": "如果你估计一项任务所需时间，并每周记录一次实际完成这项任务所花的时间，你可以在熟练度提升之后提高估计的准确度", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "score": 2, "topics": ["PCTS", "WBS"]}, {"id": "pm_judge_140", "type": "judge", "question": "创建WBS就是把可交付成果和项目工作分解成较小的、更易于管理的组件过程。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "score": 2, "topics": ["WBS", "成功率四要素"]}, {"id": "pm_judge_169", "type": "judge", "question": "在项目过程中要创建一个囊括所有的行动检查单，然后在收尾阶段，你和团队成员回顾项目期间的所作所为，证实所有行动均已完成。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "score": 2, "topics": ["项目收尾", "成功率四要素"]}, {"id": "pm_single_9", "type": "single", "question": "由于项目的重要性，项目经理为项目团队分配了公司的高级工程师。在项目执行过程中多名工程师抱怨任务对于他们的专业知识水平不具有挑战性。结果，工作效率下降，任务无法按时完成。项目经理应该怎么做？", "options": {"A": "减少分配给项目的高级工程师数量。", "B": "利用项目预算，开展团队建设活动。", "C": "为高级工程师提供按时完成任务的激励。", "D": "交换高级工程师之间的任务。"}, "answer": "C", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_11", "type": "single", "question": "储备是指为那些已经识别并积极预防的风险所安排的时间或（），针对的是项目已知风险", "options": {"A": "预算", "B": "质量", "C": "问题", "D": "目标"}, "answer": "A", "explanation": "", "score": 1, "topics": ["PCTS"]}, {"id": "pm_single_16", "type": "single", "question": "以下哪些指标被认为是确定项目是否成功的重要因素？", "options": {"A": "范围、进度、质量、资源", "B": "进度、质量、风险、相关方", "C": "范围、进度、成本、质量", "D": "进度、成本、质量、风险"}, "answer": "C", "explanation": "", "score": 1, "topics": ["项目定义"]}, {"id": "pm_single_20", "type": "single", "question": "项目经理的首要技能就是与人打交道，所以沟通能力非常重要，以下都是沟通能力的表现，除了：", "options": {"A": "通过多种方法（口头、书面、非语言）培养完善的技能", "B": "不断的以可预见的方式进行沟通", "C": "通过面对面的方式沟通", "D": "通过项目经理的影响力范围扩展广泛的人际关系"}, "answer": "C", "explanation": "", "score": 1, "topics": ["三个首要"]}, {"id": "pm_single_26", "type": "single", "question": "项目具有独特性和临时性，以下对项目“临时性”理解正确的是？", "options": {"A": "项目持续时间短", "B": "项目有明确的起点和终点", "C": "只有达成目标后才宣告项目结束", "D": "可交付成果在项目终止后不复存在"}, "answer": "B", "explanation": "", "score": 1, "topics": ["项目定义"]}, {"id": "pm_single_28", "type": "single", "question": "指导、激励和带领团队所需的知识、技能和行为，可以帮助组织达成业务目标， 这是：", "options": {"A": "管理", "B": "领导力", "C": "教练", "D": "激励"}, "answer": "B", "explanation": "", "score": 1, "topics": ["项目管理定义"]}, {"id": "pm_single_29", "type": "single", "question": "项目管理需运用并组合47个项目管理过程，PMBOK®定义的5个项目管理过程组依次是：", "options": {"A": "定义、规划、执行、监控和控制、收尾", "B": "规划、定义、执行、监控和控制、收尾", "C": "启动、规划、执行、监控和控制、收尾", "D": "规划、启动、执行、监控和控制、收尾"}, "answer": "C", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_33", "type": "single", "question": "变更几乎无可避免，所以关键在于（）", "options": {"A": "能不变更就不变更", "B": "遵循标准程序有条理地做出变更", "C": "出现重大偏差才实施变更", "D": "变更前得到许可"}, "answer": "B", "explanation": "", "score": 1, "topics": ["变更控制"]}, {"id": "pm_single_34", "type": "single", "question": "以下关于如何提高规划效率的建议的描述,错误的是：", "options": {"A": "有计划的做规划", "B": "执行规划人员应该参与规划制定", "C": "做任何事情前都要有明确的目标", "D": "制定规划的第一条原则就是避免重复做规划"}, "answer": "D", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_35", "type": "single", "question": "PMI将项目定义为“为创造一个独特的产品、服务或结果所做的（）努力”", "options": {"A": "持续性", "B": "特殊性", "C": "临时性", "D": "共通性"}, "answer": "C", "explanation": "", "score": 1, "topics": ["项目定义"]}, {"id": "pm_single_36", "type": "single", "question": "如何提高项目成功率呢？PMI归纳了三个基础领域，不包括：", "options": {"A": "组织", "B": "文化", "C": "人才", "D": "过程"}, "answer": "A", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_37", "type": "single", "question": "项目管理需运用并组合47个项目管理过程，它们依逻辑可归入（）个过程组？", "options": {"A": "4", "B": "5", "C": "6", "D": "7"}, "answer": "B", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_38", "type": "single", "question": "项目管理的第一准则是（）务必参与规划。", "options": {"A": "项目经理", "B": "管理层", "C": "执行规划的人", "D": "所有团队成员"}, "answer": "C", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_39", "type": "single", "question": "质量（P）、成本（C）、时间（T）、范围（S）的关系可以用下面哪个函数来表示？", "options": {"A": "P=f(x)(C,T,S)", "B": "T=f(x)(P,C,S)", "C": "C=f(x)(P,T,S)", "D": "S=f(x)(P,C,T)"}, "answer": "C", "explanation": "", "score": 1, "topics": ["PCTS"]}, {"id": "pm_single_40", "type": "single", "question": "项目经理的首要责任是？", "options": {"A": "项目按时完成", "B": "达成项目目标", "C": "管理项目", "D": "指导项目"}, "answer": "B", "explanation": "", "score": 1, "topics": ["三个首要"]}, {"id": "pm_single_41", "type": "single", "question": "项目经理的首要技能是？", "options": {"A": "会沟通", "B": "会技术", "C": "会背锅", "D": "会规划"}, "answer": "A", "explanation": "", "score": 1, "topics": ["三个首要"]}, {"id": "pm_single_44", "type": "single", "question": "以下那项不是项目规划必须包含的组成要素？", "options": {"A": "项目目标", "B": "项目工作要求", "C": "工作分解结构（WBS）", "D": "变更控制"}, "answer": "D", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_45", "type": "single", "question": "所谓项目范围蔓延是指？", "options": {"A": "超出预算", "B": "进度落后", "C": "增加额外工作", "D": "质量不可控"}, "answer": "C", "explanation": "", "score": 1, "topics": ["PCTS"]}, {"id": "pm_single_48", "type": "single", "question": "对于规划的签发，《项目管理基础》推荐的方式为", "options": {"A": "通过电子邮件发送文件签署要求", "B": "规划审核会议上交各干系人签署", "C": "逐一与干系人沟通后，项目经理签署", "D": "部门会议上交给领导签署"}, "answer": "B", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_49", "type": "single", "question": "以下不属于项目干系人的是？", "options": {"A": "客户与用户", "B": "项目经理", "C": "供应商", "D": "相关职能部部门经理"}, "answer": "C", "explanation": "", "score": 1, "topics": ["干系人"]}, {"id": "pm_single_52", "type": "single", "question": "哪个问题可帮助你识别风险？", "options": {"A": "我们要达成的目标是？", "B": "风险发生时，我们该怎么做？", "C": "哪里可能会出错？", "D": "出现问题后影响大小？"}, "answer": "C", "explanation": "", "score": 1, "topics": ["风险管理"]}, {"id": "pm_single_53", "type": "single", "question": "对于影响大又持负面态度的干系人，应该采取怎样的互动方式？", "options": {"A": "搞清楚他为何反对项目，通过努力让他改变态度", "B": "无须太费心，但保持关注", "C": "抓住机会利用他们的影响力说服其他人", "D": "不用理会"}, "answer": "A", "explanation": "", "score": 1, "topics": ["干系人"]}, {"id": "pm_single_54", "type": "single", "question": "项目范围指？", "options": {"A": "项目经理规定的结束日期", "B": "工作的范围或规模", "C": "项目变更的频次", "D": "项目经理的权限"}, "answer": "B", "explanation": "", "score": 1, "topics": ["PCTS"]}, {"id": "pm_single_55", "type": "single", "question": "哪个不是项目风险计划的六步骤过程之一？", "options": {"A": "列出清单", "B": "确定风险发生的可能性及其负面影响", "C": "预防或减轻风险", "D": "结果输出"}, "answer": "D", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_56", "type": "single", "question": "在处理与干系人之间的分歧时，不建议进行哪个步骤的开展？", "options": {"A": "采取行动之前，应首先理解该干系人关切的问题明确其立场", "B": "向他说明如果采纳他的点子，将对项目产生何种影响", "C": "转向协商", "D": "激化矛盾"}, "answer": "D", "explanation": "", "score": 1, "topics": ["干系人"]}, {"id": "pm_single_58", "type": "single", "question": "以下哪个不属于识别干系人的三个基本问题？", "options": {"A": "项目将使谁受益", "B": "谁将为项目做出贡献", "C": "谁将受到项目影响", "D": "谁为项目承担责任"}, "answer": "D", "explanation": "", "score": 1, "topics": ["干系人"]}, {"id": "pm_single_59", "type": "single", "question": "哪个因素不能提高项目管理成功率？", "options": {"A": "文化", "B": "人才", "C": "过程", "D": "结果"}, "answer": "D", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_60", "type": "single", "question": "哪个不属于的项目管理过程？", "options": {"A": "规划范围管理", "B": "规划结果管理", "C": "规划成本管理", "D": "规划干系人管理"}, "answer": "B", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_63", "type": "single", "question": "一个需要边做边管的项目经理面临的问题是，当分摊的工作与管理之间发生冲突时", "options": {"A": "你不知道两者该以谁为优先", "B": "老板会觉得你偷懒", "C": "如果两者兼顾，时间绝对不够", "D": "将优先完成分摊的工作，无法兼顾管理"}, "answer": "D", "explanation": "", "score": 1, "topics": ["三个建议"]}, {"id": "pm_single_65", "type": "single", "question": "以下哪个不属于项目规划？", "options": {"A": "必须做些什么?", "B": "谁来做?", "C": "成本多少?", "D": "哪些有待改进?"}, "answer": "D", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_67", "type": "single", "question": "项目管理依逻辑可归入5个过程组，哪个不属于相应的过程组？", "options": {"A": "启动", "B": "规划", "C": "执行", "D": "督办"}, "answer": "D", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_68", "type": "single", "question": "要做好项目规划，哪个不属于必须注意项目生命周期内可能会用到的活动？", "options": {"A": "人员", "B": "战略", "C": "战术", "D": "后勤"}, "answer": "A", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_73", "type": "single", "question": "在于干系人协商之前，我们不应该：", "options": {"A": "善尽职责，制定规划", "B": "妥善处理范围蔓延问题", "C": "指责对方", "D": "明确你的项目规划能接受什么样的变更"}, "answer": "C", "explanation": "", "score": 1, "topics": ["干系人"]}, {"id": "pm_single_74", "type": "single", "question": "以下哪个不属于文化的五个维度", "options": {"A": "权力", "B": "规则", "C": "个人主义", "D": "积极主动"}, "answer": "B", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_76", "type": "single", "question": "项目所处的环境可能对项目的开展产生有利或不利的影响。这些影响的两大主要来源为（）和组织过程资产。", "options": {"A": "公司规章制度", "B": "企业文化", "C": "政府法规", "D": "事业环境因素"}, "answer": "D", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_80", "type": "single", "question": "项目经理需要理解组织的（），清楚项目如何服务于组织，掌控项目以实现组织利益。", "options": {"A": "使命和愿景", "B": "层级", "C": "领导", "D": "人员数量"}, "answer": "A", "explanation": "", "score": 1, "topics": ["三个必须"]}, {"id": "pm_single_83", "type": "single", "question": "项目规划应该在规划审核会议上由（）联合签署。", "options": {"A": "干系人", "B": "发起人", "C": "项目经理", "D": "项目内部团队成员"}, "answer": "A", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_85", "type": "single", "question": "项目经理在项目规划审核会议上，应鼓励大家给制定好的规划“找问题”，而不是等待问题爆发。一位新的项目经理被分配到一个环境项目。在审查了项目计划后，该项目经理注意到健康和安全要求没有得到适当的解决。这是一个严重的问题，该项目经理希望立即解决这个问题。为什么这种情况是有问题的？", "options": {"A": "伤害或损失事件可能会延迟项目的交付。", "B": "当务之急是达到既定的绩效指标。", "C": "项目经理有义务遵守项目所在地的监管要求。", "D": "项目经理必须遵循其雇主的组织过程资产。"}, "answer": "C", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_86", "type": "single", "question": "项目规划的重要组成要素之一是项目工作要求，包括所有可交付成果，例如报告、硬件、软件等。最好是在项目各个重要的里程碑规定一个可交付成果，这样就更容易测量进度。一个项目经理正在为客户方的一个费用偿还合同工作。在项目执行过程中，项目经理注意到一个主要的可交付成果不见了。项目经理向卖方提出了这个问题，但卖方告诉项目经理，这个可交付成果不是合同的一部分。项目经理记得在投标过程中谈判并同意了这个交付物，但在合同中找不到它。项目经理应该做什么？", "options": {"A": "要求修改合同，以增加可交付成果", "B": "将此交付物添加到需求追踪矩阵中", "C": "终止合同并开始结账程序", "D": "看看该交付品是否在工作说明书(SOW)中有所描述"}, "answer": "A", "explanation": "", "score": 1, "topics": ["成功率四要素"]}, {"id": "pm_single_87", "type": "single", "question": "利用（）能处理与干系人之间的所有分歧。", "options": {"A": "上级领导的权威", "B": "逻辑和数据", "C": "绩效管理", "D": "项目经理的权力"}, "answer": "B", "explanation": "", "score": 1, "topics": ["干系人"]}, {"id": "pm_single_88", "type": "single", "question": "最关心项目目标及愿景达成的干系人是：", "options": {"A": "客户主题专家", "B": "项目经理", "C": "项目发起人", "D": "最终用户"}, "answer": "C", "explanation": "", "score": 1, "topics": ["干系人"]}, {"id": "pm_single_94", "type": "single", "question": "项目风险计划六步骤中，第一步列出清单，需要进行：", "options": {"A": "一对一访谈", "B": "头脑风暴", "C": "焦点小组", "D": "发散思维"}, "answer": "B", "explanation": "", "score": 1, "topics": ["规划第一步"]}, {"id": "pm_single_98", "type": "single", "question": "项目范围通常于项目生命周期的早期确定，但时间及成本估算将随着项目团队对产品理解的不断深入而定期修改，指的是（）生命周期。", "options": {"A": "迭代型", "B": "增量型", "C": "瀑布型", "D": "适应型"}, "answer": "A", "explanation": "", "score": 1, "topics": ["PCTS"]}, {"id": "pm_single_102", "type": "single", "question": "彼得·德鲁克(Peter Drucker)博士被很多人誉为“管理学之父”，因为他开创性地阐明管理是一门（），而不是一种工作，他说，管理者应该自发为组织做贡献。一方面，管理者应“积极主动”，而不是“消极被动”；另一方面，管理者必须清楚组织的使命和愿景，才能做到积极主动地达成使命和愿景。", "options": {"A": "艺术", "B": "专业", "C": "表演", "D": "任务"}, "answer": "B", "explanation": "", "score": 1, "topics": ["风险计划"]}];
+let currentQuestions = [];
+let currentIndex = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let answered = false;
+let wrongQuestions = [];
+let reviewMode = false;
+
+function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function startQuiz(mode, btn) {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    if (mode === 'all') {
+        currentQuestions = [...allQuestions];
+    } else if (mode === 'random30') {
+        currentQuestions = shuffleArray(allQuestions).slice(0, 30);
+    } else if (mode === 'random50') {
+        currentQuestions = shuffleArray(allQuestions).slice(0, 50);
+    }
+    
+    currentIndex = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    wrongQuestions = [];
+    reviewMode = false;
+    
+    document.getElementById('totalNum').textContent = allQuestions.length;
+    document.getElementById('quizCard').style.display = 'block';
+    document.getElementById('resultCard').style.display = 'none';
+    showQuestion();
+}
+
+function showQuestion() {
+    answered = false;
+    const q = currentQuestions[currentIndex];
+    
+    const typeMap = { single: '单选题', multi: '多选题', judge: '判断题' };
+    document.getElementById('questionType').textContent = typeMap[q.type] || '题目';
+    document.getElementById('questionText').textContent = q.question;
+    
+    const topics = q.topics || [];
+    document.getElementById('topicTags').innerHTML = topics.map(t => '<span class="topics-tag">' + t + '</span>').join('');
+    
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+    
+    const options = q.options || [];
+    const labels = ['A', 'B', 'C', 'D', 'E', 'F'];
+    
+    options.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.innerHTML = '<span class="option-label">' + (labels[i] || (i+1)) + '</span>' + opt;
+        div.onclick = () => selectOption(i, div);
+        container.appendChild(div);
+    });
+    
+    document.getElementById('explanation').classList.remove('show');
+    document.getElementById('nextBtn').disabled = true;
+    document.getElementById('prevBtn').disabled = currentIndex === 0;
+    
+    updateProgress();
+}
+
+function selectOption(index, element) {
+    if (answered) return;
+    answered = true;
+    
+    const q = currentQuestions[currentIndex];
+    const options = document.querySelectorAll('.option');
+    const answer = q.answer;
+    
+    if (q.type === 'multi') {
+        element.classList.toggle('selected');
+        // For multi, we need a submit button or auto-check when enough selected
+        return;
+    }
+    
+    // Single / judge: check immediately
+    options.forEach((opt, i) => {
+        opt.style.pointerEvents = 'none';
+        const isCorrect = (q.type === 'judge') ? 
+            ((i === 0 && answer === '正确') || (i === 1 && answer === '错误')) :
+            (String.fromCharCode(65 + i) === answer || answer === String.fromCharCode(65 + i));
+        
+        if (isCorrect) {
+            opt.classList.add('correct');
+        }
+    });
+    
+    const userCorrect = (q.type === 'judge') ?
+        ((index === 0 && answer === '正确') || (index === 1 && answer === '错误')) :
+        (String.fromCharCode(65 + index) === answer || answer === String.fromCharCode(65 + index));
+    
+    if (userCorrect) {
+        element.classList.add('correct');
+        correctCount++;
+    } else {
+        element.classList.add('wrong');
+        wrongCount++;
+        wrongQuestions.push(q);
+    }
+    
+    document.getElementById('explanation').classList.add('show');
+    document.getElementById('nextBtn').disabled = false;
+    updateScore();
+}
+
+function nextQuestion() {
+    if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        showQuestion();
+    }
+}
+
+function updateProgress() {
+    document.getElementById('progressText').textContent = '第 ' + (currentIndex + 1) + ' / ' + currentQuestions.length + ' 题';
+    document.getElementById('progressFill').style.width = ((currentIndex + 1) / currentQuestions.length * 100) + '%';
+}
+
+function updateScore() {
+    document.getElementById('scoreText').textContent = '✅ ' + correctCount + ' / ❌ ' + wrongCount;
+}
+
+function showResult() {
+    document.getElementById('quizCard').style.display = 'none';
+    document.getElementById('resultCard').style.display = 'block';
+    const score = Math.round(correctCount / currentQuestions.length * 100);
+    document.getElementById('finalScore').textContent = score + '分';
+    document.getElementById('correctCount').textContent = correctCount;
+    document.getElementById('wrongCount').textContent = wrongCount;
+}
+
+function reviewWrong() {
+    if (wrongQuestions.length === 0) {
+        alert('太棒了！没有错题 🎉');
+        return;
+    }
+    currentQuestions = wrongQuestions;
+    currentIndex = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    reviewMode = true;
+    document.getElementById('resultCard').style.display = 'none';
+    document.getElementById('quizCard').style.display = 'block';
+    showQuestion();
+}
+
+function restart() {
+    document.getElementById('resultCard').style.display = 'none';
+    document.getElementById('quizCard').style.display = 'none';
+    document.querySelectorAll('.mode-btn')[0].classList.add('active');
+    document.querySelectorAll('.mode-btn').forEach((b, i) => {
+        if (i > 0) b.classList.remove('active');
+    });
+}
+</script>
+</body>
+</html>
