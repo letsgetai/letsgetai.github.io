@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>入司培训备考题库</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+.header {
+    text-align: center;
+    color: white;
+    padding: 40px 20px;
+}
+.header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+.header p {
+    font-size: 15px;
+    opacity: 0.9;
+}
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+}
+.course-card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+.course-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.course-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+.course-card.pm .course-icon {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+.course-card.final .course-icon {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+}
+.course-card h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+.course-card .subtitle {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+.course-stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.stat-item {
+    flex: 1;
+    min-width: 60px;
+    text-align: center;
+    padding: 10px;
+    background: #f7f8fa;
+    border-radius: 10px;
+}
+.stat-item .num {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+}
+.stat-item .label {
+    font-size: 12px;
+    color: #999;
+    margin-top: 2px;
+}
+.course-card.pm .stat-item .num { color: #667eea; }
+.course-card.final .stat-item .num { color: #f5576c; }
+
+.tips {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-top: 30px;
+    color: white;
+}
+.tips h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+.tips ul {
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.8;
+    opacity: 0.95;
+}
+.tips li::before {
+    content: "💡 ";
+}
+
+@media (max-width: 600px) {
+    .header h1 { font-size: 24px; }
+    .course-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📚 入司培训备考题库</h1>
+        <p>两门核心考试 · 交互式刷题 · 错题回顾</p>
+    </div>
+
+    <div class="course-grid">
+        <a href="pm-quiz-a7c2f5d1/index.html" class="course-card pm">
+            <div class="course-icon">📊</div>
+            <h2>项目管理</h2>
+            <div class="subtitle">项目管理基础 · 胡成龙讲师</div>
+            <div class="course-stats">
+                <div class="stat-item">
+                    <div class="num">657</div>
+                    <div class="label">总题数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">353</div>
+                    <div class="label">单选</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">124</div>
+                    <div class="label">多选</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">180</div>
+                    <div class="label">判断</div>
+                </div>
+            </div>
+        </a>
+
+        <a href="final-quiz-b9e4d8c3/index.html" class="course-card final">
+            <div class="course-icon">🎓</div>
+            <h2>结业考试</h2>
+            <div class="subtitle">综合知识 · 7人合体题库</div>
+            <div class="course-stats">
+                <div class="stat-item">
+                    <div class="num">228</div>
+                    <div class="label">总题数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">108</div>
+                    <div class="label">单选</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">74</div>
+                    <div class="label">多选</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">46</div>
+                    <div class="label">判断</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="tips">
+        <h3>使用说明</h3>
+        <ul>
+            <li>每门课支持 5 种练习模式：全部练习、随机50题、单选/多选/判断专项</li>
+            <li>答题过程中可随时查看答案和解析，错题会自动汇总</li>
+            <li>结业考试题库来自 OCR 识别，部分题目可能有识别误差，以课件内容为准</li>
+            <li>项目管理题库配套课件：胡成龙《项目管理基础》PPT（52页）</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>
