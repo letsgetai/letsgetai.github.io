@@ -94,9 +94,86 @@ body {
 .nav-btn.primary:hover { background: #fff0f3; }
 .nav-btn.secondary { background: rgba(255,255,255,0.3); color: white; }
 .nav-btn.secondary:hover { background: rgba(255,255,255,0.4); }
+
+/* === New Features === */
+.ocr-notice {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #92400e; padding: 10px 14px; border-radius: 8px;
+    font-size: 12px; margin-bottom: 12px; text-align: center;
+}
+.ocr-notice::before { content: "⚠️ "; }
+
+.course-filter {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    padding: 10px 12px; background: rgba(255,255,255,0.15);
+    border-radius: 10px; justify-content: center;
+}
+.course-chip {
+    padding: 4px 10px; background: rgba(255,255,255,0.2);
+    border-radius: 12px; font-size: 11px; cursor: pointer;
+    transition: all 0.2s; color: white;
+}
+.course-chip:hover { background: rgba(255,255,255,0.35); }
+.course-chip.active { background: white; color: #fa709a; font-weight: 600; }
+
+.wrong-banner {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #92400e; padding: 12px 16px; border-radius: 10px;
+    font-size: 13px; margin-bottom: 16px; text-align: center; display: none;
+}
+.wrong-banner.show { display: block; }
+.wrong-banner b { color: #b45309; }
+
+.timer-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 13px; color: white; font-weight: 500;
+    background: rgba(255,255,255,0.2); padding: 4px 12px;
+    border-radius: 12px; margin-left: 8px;
+}
+.timer-badge::before { content: "⏱️"; font-size: 12px; }
+
+.dark-mode-toggle {
+    position: fixed; top: 16px; right: 16px;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); backdrop-filter: blur(10px);
+    border: none; cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; transition: all 0.3s;
+}
+.dark-mode-toggle:hover { background: rgba(255,255,255,0.3); transform: scale(1.1); }
+
+/* Dark mode */
+body.dark {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d1b4e 100%) !important;
+    color: #e5e7eb;
+}
+body.dark .question-card { background: #1f2937; }
+body.dark .q-text { color: #e5e7eb; }
+body.dark .option { border-color: #374151; background: #1f2937; color: #d1d5db; }
+body.dark .option:hover { border-color: #fa709a; background: #2d1f2d; }
+body.dark .option.selected { border-color: #fa709a; background: #2d1f2d; }
+body.dark .option.correct { border-color: #52c41a; background: #064e3b; }
+body.dark .option.wrong { border-color: #ff4d4f; background: #450a0a; }
+body.dark .option-label { color: #fa709a; }
+body.dark .option.correct .option-label { color: #52c41a; }
+body.dark .option.wrong .option-label { color: #ff4d4f; }
+body.dark .explanation { background: #422006; color: #fef3c7; }
+body.dark .explanation b { color: #fbbf24; }
+body.dark .q-type { background: #2d1f2d; color: #f9a8d4; }
+body.dark .q-topic { background: #1e3a5f; color: #93c5fd; }
+body.dark .q-number { color: #9ca3af; }
+body.dark .nav-btn.primary { background: #1f2937; color: #fa709a; }
+body.dark .nav-btn.primary:hover { background: #374151; }
+body.dark .nav-btn.secondary { background: rgba(255,255,255,0.1); color: #d1d5db; }
+body.dark .score-display { color: #d1d5db; }
+body.dark .mode-btn { background: rgba(255,255,255,0.1); }
+body.dark .mode-btn.active { background: white; color: #fa709a; }
+body.dark .result-bar { background: rgba(255,255,255,0.1); }
+
 </style>
 </head>
 <body>
+<button class="dark-mode-toggle" onclick="toggleDarkMode()" title="切换暗色模式">🌙</button>
 <div class="result-bar"><div class="result-bar-fill" id="resultBar" style="width: 0%"></div></div>
 <div class="container">
     <div class="header">
@@ -105,14 +182,26 @@ body {
         <a href="../index.html" class="back">← 返回总览</a>
     </div>
 
+    <div class="ocr-notice">本题库由PDF扫描识别生成，部分题目可能存在OCR识别误差，存疑请以老师课件和纪要为准</div>
+
     <div class="mode-select">
         <button class="mode-btn active" onclick="startMode('all')">全部100题</button>
         <button class="mode-btn" onclick="startMode('random30')">随机30题</button>
         <button class="mode-btn" onclick="startMode('random50')">随机50题</button>
+        <button class="mode-btn" onclick="startMode('wrong')">错题本 <span id="wrongCountBadge" style="font-size:11px;">(0)</span></button>
+    </div>
+
+    <div class="wrong-banner" id="wrongBanner">
+        <b>📝 错题本模式</b> · 共 <span id="wrongTotal">0</span> 道错题 · 答对自动移除
+    </div>
+
+    <div class="course-filter" id="courseFilter">
+        <span class="course-chip active" onclick="filterByCourse('all', this)">全部</span>
     </div>
 
     <div class="score-display" id="scoreDisplay" style="display:none;">
         已答 <b id="answered">0</b> / <span id="total">0</span> · 正确 <b id="correct" style="color:#52c41a">0</b> · 错误 <b id="wrong" style="color:#ff4d4f">0</b>
+        <span class="timer-badge" id="timerBadge">00:00</span>
     </div>
 
     <div id="quizContainer"></div>
@@ -143,9 +232,25 @@ function startMode(mode) {
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
     event.target.classList.add('active');
     
+    stopTimer();
+    elapsedSeconds = 0;
+    reviewMode = false;
+    document.getElementById('wrongBanner').classList.remove('show');
+    
     if (mode === 'all') currentQuestions = [...allQuestions];
     else if (mode === 'random30') currentQuestions = shuffle(allQuestions).slice(0, 30);
     else if (mode === 'random50') currentQuestions = shuffle(allQuestions).slice(0, 50);
+    else if (mode === 'wrong') {
+        if (wrongBook.length === 0) {
+            alert('还没有错题哦，先去刷题吧！');
+            document.querySelectorAll('.mode-btn')[0].click();
+            return;
+        }
+        currentQuestions = [...wrongBook];
+        reviewMode = true;
+        document.getElementById('wrongBanner').classList.add('show');
+        document.getElementById('wrongTotal').textContent = wrongBook.length;
+    }
     
     currentIndex = 0;
     userAnswers = {};
@@ -153,6 +258,7 @@ function startMode(mode) {
     document.getElementById('scoreDisplay').style.display = 'block';
     document.getElementById('navButtons').style.display = 'flex';
     document.getElementById('total').textContent = currentQuestions.length;
+    startTimer();
     updateScore();
     renderQuestion();
 }
@@ -294,6 +400,13 @@ function nextQuestion() {
     if (!showResults && userAnswers[q.id] !== undefined) {
         showResults = true;
         updateScore();
+        // Save to wrong book or remove from wrong book
+        const isCorrect = checkAnswer();
+        if (!isCorrect && !reviewMode) {
+            addToWrongBook(q);
+        } else if (isCorrect && reviewMode) {
+            removeFromWrongBook(q.id);
+        }
         renderQuestion();
         return;
     }
@@ -326,6 +439,119 @@ document.addEventListener('keydown', (e) => {
         }
     }
 });
+
+
+// === New Features ===
+let timerInterval = null;
+let startTime = null;
+let elapsedSeconds = 0;
+let wrongBook = JSON.parse(localStorage.getItem('final_wrong_book') || '[]');
+let reviewMode = false;
+let currentCourseFilter = 'all';
+
+function formatTime(secs) {
+    const m = Math.floor(secs / 60).toString().padStart(2, '0');
+    const s = (secs % 60).toString().padStart(2, '0');
+    return m + ':' + s;
+}
+
+function startTimer() {
+    stopTimer();
+    startTime = Date.now() - elapsedSeconds * 1000;
+    timerInterval = setInterval(() => {
+        elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+        const badge = document.getElementById('timerBadge');
+        if (badge) badge.textContent = formatTime(elapsedSeconds);
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function saveWrongBook() {
+    localStorage.setItem('final_wrong_book', JSON.stringify(wrongBook));
+    const badge = document.getElementById('wrongCountBadge');
+    if (badge) badge.textContent = '(' + wrongBook.length + ')';
+}
+
+function addToWrongBook(q) {
+    if (!wrongBook.find(w => w.id === q.id)) {
+        wrongBook.push({id: q.id, type: q.type, question: q.question, options: q.options, answer: q.answer, topics: q.topics, explanation: q.explanation});
+        saveWrongBook();
+    }
+}
+
+function removeFromWrongBook(qid) {
+    wrongBook = wrongBook.filter(w => w.id !== qid);
+    saveWrongBook();
+}
+
+function initCourseFilter() {
+    const courses = [...new Set(allQuestions.flatMap(q => q.topics || []))].sort();
+    const container = document.getElementById('courseFilter');
+    // Keep the "all" chip
+    container.innerHTML = '<span class="course-chip active" onclick="filterByCourse(\'all\', this)">全部</span>';
+    courses.forEach(course => {
+        const count = allQuestions.filter(q => q.topics && q.topics.includes(course)).length;
+        const chip = document.createElement('span');
+        chip.className = 'course-chip';
+        chip.textContent = course + '(' + count + ')';
+        chip.onclick = function() { filterByCourse(course, this); };
+        container.appendChild(chip);
+    });
+}
+
+function filterByCourse(course, chip) {
+    document.querySelectorAll('.course-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentCourseFilter = course;
+    
+    // Reset to all mode with filter
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.mode-btn')[0].classList.add('active');
+    
+    stopTimer();
+    elapsedSeconds = 0;
+    reviewMode = false;
+    document.getElementById('wrongBanner').classList.remove('show');
+    
+    if (course === 'all') {
+        currentQuestions = [...allQuestions];
+    } else {
+        currentQuestions = allQuestions.filter(q => q.topics && q.topics.includes(course));
+    }
+    
+    currentIndex = 0;
+    userAnswers = {};
+    showResults = false;
+    document.getElementById('scoreDisplay').style.display = 'block';
+    document.getElementById('navButtons').style.display = 'flex';
+    document.getElementById('total').textContent = currentQuestions.length;
+    startTimer();
+    updateScore();
+    renderQuestion();
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    localStorage.setItem('final_dark_mode', isDark ? '1' : '0');
+    document.querySelector('.dark-mode-toggle').textContent = isDark ? '☀️' : '🌙';
+}
+
+// Init
+if (localStorage.getItem('final_dark_mode') === '1') {
+    document.body.classList.add('dark');
+    setTimeout(() => {
+        const btn = document.querySelector('.dark-mode-toggle');
+        if (btn) btn.textContent = '☀️';
+    }, 100);
+}
+
+initCourseFilter();
+saveWrongBook();
+
 </script>
 </body>
 </html>

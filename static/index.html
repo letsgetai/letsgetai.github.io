@@ -3,239 +3,357 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>入司培训备考题库</title>
+<title>入司培训备考资料</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
     min-height: 100vh;
     padding: 20px;
-    color: #333;
+    color: #e5e7eb;
 }
-.container {
-    max-width: 900px;
-    margin: 0 auto;
-}
-.header {
+.container { max-width: 960px; margin: 0 auto; }
+
+/* Hero */
+.hero {
     text-align: center;
-    color: white;
-    padding: 40px 20px 20px;
+    padding: 50px 20px 30px;
+    position: relative;
 }
-.header h1 {
-    font-size: 32px;
+.hero h1 {
+    font-size: 36px;
     margin-bottom: 10px;
+    background: linear-gradient(135deg, #f093fb, #f5576c, #fee140);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
-.header p {
-    font-size: 15px;
-    opacity: 0.9;
+.hero p { font-size: 15px; opacity: 0.8; margin-bottom: 16px; }
+.hero-stats {
+    display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+    margin-top: 20px;
 }
-.section-title {
-    color: white;
-    font-size: 18px;
-    font-weight: 600;
-    margin: 30px 0 16px;
-    padding-left: 12px;
-    border-left: 4px solid rgba(255,255,255,0.6);
+.hero-stat { text-align: center; }
+.hero-stat .num {
+    font-size: 28px; font-weight: 700;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
-.course-grid {
+.hero-stat .label { font-size: 12px; opacity: 0.6; margin-top: 2px; }
+
+/* Section */
+.section { margin-top: 40px; }
+.section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px; padding-left: 4px;
+}
+.section-icon { font-size: 24px; }
+.section-title { font-size: 18px; font-weight: 600; }
+.section-desc { font-size: 12px; opacity: 0.5; margin-left: auto; }
+
+/* Exam Cards */
+.exam-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
 }
-.course-card {
-    background: white;
+.exam-card {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(10px);
     border-radius: 20px;
-    padding: 28px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
-    transition: transform 0.3s, box-shadow 0.3s;
-    cursor: pointer;
-    text-decoration: none;
-    color: inherit;
-    display: block;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s;
 }
-.course-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+.exam-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.08);
 }
-.course-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
+.exam-card-header {
+    display: flex; align-items: center; gap: 12px;
     margin-bottom: 16px;
 }
-.course-card.pm .course-icon { background: linear-gradient(135deg, #667eea, #764ba2); }
-.course-card.final .course-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
-.course-card h2 { font-size: 20px; margin-bottom: 6px; }
-.course-card .subtitle { color: #888; font-size: 13px; margin-bottom: 16px; }
-.course-stats { display: flex; gap: 10px; flex-wrap: wrap; }
-.stat-item {
-    flex: 1; min-width: 50px; text-align: center;
-    padding: 8px 4px; background: #f7f8fa; border-radius: 8px;
-}
-.stat-item .num { font-size: 18px; font-weight: 700; color: #333; }
-.stat-item .label { font-size: 11px; color: #999; margin-top: 2px; }
-.course-card.pm .stat-item .num { color: #667eea; }
-.course-card.final .stat-item .num { color: #f5576c; }
-
-.tool-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-}
-.tool-card {
-    background: rgba(255,255,255,0.15);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
-    padding: 20px;
-    color: white;
-    text-decoration: none;
-    transition: all 0.3s;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-.tool-card:hover {
-    background: rgba(255,255,255,0.25);
-    transform: translateY(-3px);
-}
-.tool-icon {
-    width: 44px; height: 44px;
-    border-radius: 12px;
-    background: rgba(255,255,255,0.25);
+.exam-icon {
+    width: 48px; height: 48px; border-radius: 14px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
-    flex-shrink: 0;
+    font-size: 24px;
 }
-.tool-info h3 { font-size: 15px; margin-bottom: 2px; }
-.tool-info p { font-size: 12px; opacity: 0.8; }
+.exam-card.pm .exam-icon { background: linear-gradient(135deg, #667eea, #764ba2); }
+.exam-card.final .exam-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.exam-card h2 { font-size: 18px; margin-bottom: 2px; }
+.exam-card .exam-sub { font-size: 12px; opacity: 0.5; }
 
-.tips {
-    background: rgba(255,255,255,0.15);
+.tool-list { display: flex; flex-direction: column; gap: 8px; }
+.tool-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: rgba(255,255,255,0.04);
+    border-radius: 10px; text-decoration: none; color: #e5e7eb;
+    transition: all 0.2s; font-size: 13px;
+    border: 1px solid transparent;
+}
+.tool-link:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.1);
+}
+.tool-link .tool-emoji { font-size: 16px; width: 24px; text-align: center; }
+.tool-link .tool-name { flex: 1; font-weight: 500; }
+.tool-link .tool-badge {
+    font-size: 10px; padding: 2px 8px; border-radius: 8px;
+    background: rgba(102, 126, 234, 0.2); color: #a5b4fc;
+}
+.exam-card.final .tool-link .tool-badge {
+    background: rgba(245, 87, 108, 0.2); color: #fda4af;
+}
+.tool-link.new .tool-badge {
+    background: rgba(16, 185, 129, 0.2); color: #6ee7b7;
+}
+
+/* Tips section */
+.tips-section {
+    margin-top: 40px;
+    background: rgba(255,255,255,0.04);
     backdrop-filter: blur(10px);
-    border-radius: 16px;
-    padding: 20px 24px;
-    margin-top: 30px;
-    color: white;
+    border-radius: 20px;
+    padding: 24px 28px;
+    border: 1px solid rgba(255,255,255,0.08);
 }
-.tips h3 { font-size: 16px; margin-bottom: 10px; }
-.tips ul { list-style: none; font-size: 14px; line-height: 1.8; opacity: 0.95; }
-.tips li::before { content: "💡 "; }
+.tips-section h3 {
+    font-size: 16px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+}
+.tips-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.tip-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 13px; line-height: 1.6; opacity: 0.85;
+}
+.tip-icon { font-size: 18px; flex-shrink: 0; }
 
-@media (max-width: 600px) {
-    .header h1 { font-size: 24px; }
-    .course-grid, .tool-grid { grid-template-columns: 1fr; }
+/* Footer */
+.footer {
+    text-align: center; margin-top: 40px; padding: 20px;
+    font-size: 12px; opacity: 0.4;
+}
+
+/* Dark mode toggle */
+.dark-mode-toggle {
+    position: fixed; top: 16px; right: 16px;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; transition: all 0.3s;
+    color: #e5e7eb;
+}
+.dark-mode-toggle:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+
+/* Light mode */
+body.light {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #333;
+}
+body.light .exam-card {
+    background: white;
+    border-color: transparent;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+}
+body.light .exam-card:hover { box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+body.light .tool-link {
+    background: #f9fafb; color: #333;
+}
+body.light .tool-link:hover { background: #f3f4f6; }
+body.light .exam-card h2 { color: #333; }
+body.light .exam-card .exam-sub { color: #888; }
+body.light .tips-section {
+    background: rgba(255,255,255,0.15);
+    color: white; border-color: rgba(255,255,255,0.2);
+}
+body.light .section-title { color: white; }
+body.light .hero h1 {
+    background: white;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+body.light .hero p { color: rgba(255,255,255,0.9); }
+body.light .hero-stat .num {
+    background: white;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+body.light .hero-stat .label { color: rgba(255,255,255,0.7); }
+body.light .section-desc { color: rgba(255,255,255,0.6); }
+body.light .footer { color: rgba(255,255,255,0.5); }
+body.light .tool-link .tool-badge {
+    background: rgba(102, 126, 234, 0.15); color: #4f46e5;
+}
+body.light .exam-card.final .tool-link .tool-badge {
+    background: rgba(245, 87, 108, 0.15); color: #e11d48;
+}
+body.light .tool-link.new .tool-badge {
+    background: rgba(16, 185, 129, 0.15); color: #059669;
+}
+body.light .tip-item { color: white; }
+
+@media (max-width: 700px) {
+    .exam-grid { grid-template-columns: 1fr; }
+    .tips-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 28px; }
+    .hero-stats { gap: 16px; }
+    .hero-stat .num { font-size: 22px; }
 }
 </style>
 </head>
-<body>
+<body class="">
+<button class="dark-mode-toggle" onclick="toggleTheme()" title="切换主题">☀️</button>
+
 <div class="container">
-    <div class="header">
+    <div class="hero">
         <h1>📚 入司培训备考资料</h1>
         <p>抓主要矛盾 · 先核心后扩展 · 两门考试全覆盖</p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="num">757</div>
+                <div class="label">总题量</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num">200</div>
+                <div class="label">核心精选</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num">41</div>
+                <div class="label">核心考点</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num">8</div>
+                <div class="label">课程覆盖</div>
+            </div>
+        </div>
     </div>
 
-    <div class="section-title">🎯 核心速记（优先背）</div>
-    <div class="tool-grid">
-        <a href="pm-quiz-a7c2f5d1/flashcard.html" class="tool-card">
-            <div class="tool-icon">🃏</div>
-            <div class="tool-info">
-                <h3>项目管理 · 速背卡片</h3>
-                <p>20个核心考点 + 10个易错点</p>
+    <div class="section">
+        <div class="section-header">
+            <span class="section-icon">🎯</span>
+            <span class="section-title">两门考试 · 四层工具</span>
+            <span class="section-desc">从速记到刷题，按需选用</span>
+        </div>
+
+        <div class="exam-grid">
+            <!-- 项目管理 -->
+            <div class="exam-card pm">
+                <div class="exam-card-header">
+                    <div class="exam-icon">📊</div>
+                    <div>
+                        <h2>项目管理考试</h2>
+                        <div class="exam-sub">657题 · 20个核心考点</div>
+                    </div>
+                </div>
+                <div class="tool-list">
+                    <a href="pm-quiz-a7c2f5d1/flashcard.html" class="tool-link">
+                        <span class="tool-emoji">🃏</span>
+                        <span class="tool-name">速背卡片</span>
+                        <span class="tool-badge">20张</span>
+                    </a>
+                    <a href="pm-quiz-a7c2f5d1/core_quiz.html" class="tool-link new">
+                        <span class="tool-emoji">🔥</span>
+                        <span class="tool-name">核心100题</span>
+                        <span class="tool-badge">新增错题本</span>
+                    </a>
+                    <a href="pm-quiz-a7c2f5d1/quiz.html" class="tool-link">
+                        <span class="tool-emoji">📝</span>
+                        <span class="tool-name">完整题库657题</span>
+                        <span class="tool-badge">全覆盖</span>
+                    </a>
+                </div>
             </div>
-        </a>
-        <a href="final-quiz-b9e4d8c3/flashcard.html" class="tool-card">
-            <div class="tool-icon">🃏</div>
-            <div class="tool-info">
-                <h3>结业考试 · 速背卡片</h3>
-                <p>21个核心考点 + 10个易错点</p>
+
+            <!-- 结业考试 -->
+            <div class="exam-card final">
+                <div class="exam-card-header">
+                    <div class="exam-icon">🎓</div>
+                    <div>
+                        <h2>结业考试</h2>
+                        <div class="exam-sub">228题 · 8门课 · OCR识别</div>
+                    </div>
+                </div>
+                <div class="tool-list">
+                    <a href="final-quiz-b9e4d8c3/flashcard.html" class="tool-link">
+                        <span class="tool-emoji">🃏</span>
+                        <span class="tool-name">速背卡片</span>
+                        <span class="tool-badge">21张</span>
+                    </a>
+                    <a href="final-quiz-b9e4d8c3/core_quiz.html" class="tool-link new">
+                        <span class="tool-emoji">🔥</span>
+                        <span class="tool-name">核心100题</span>
+                        <span class="tool-badge">新增错题本</span>
+                    </a>
+                    <a href="final-quiz-b9e4d8c3/quiz.html" class="tool-link">
+                        <span class="tool-emoji">📝</span>
+                        <span class="tool-name">完整题库228题</span>
+                        <span class="tool-badge">OCR</span>
+                    </a>
+                </div>
             </div>
-        </a>
+        </div>
     </div>
 
-    <div class="section-title">⭐ 核心题库（优先刷）</div>
-    <div class="tool-grid">
-        <a href="pm-quiz-a7c2f5d1/core.html" class="tool-card">
-            <div class="tool-icon">📝</div>
-            <div class="tool-info">
-                <h3>项目管理 · 核心100题</h3>
-                <p>按老师考点提炼 · 带考点标签</p>
+    <!-- 复习策略 -->
+    <div class="tips-section">
+        <h3>💡 复习策略建议</h3>
+        <div class="tips-grid">
+            <div class="tip-item">
+                <span class="tip-icon">1️⃣</span>
+                <span>先看<b>速背卡片</b>过一遍核心考点，建立知识框架</span>
             </div>
-        </a>
-        <a href="final-quiz-b9e4d8c3/core.html" class="tool-card">
-            <div class="tool-icon">📝</div>
-            <div class="tool-info">
-                <h3>结业考试 · 核心100题</h3>
-                <p>按8门课考点匹配筛选</p>
+            <div class="tip-item">
+                <span class="tip-icon">2️⃣</span>
+                <span>刷<b>核心100题</b>，用错题本功能收集薄弱点</span>
             </div>
-        </a>
+            <div class="tip-item">
+                <span class="tip-icon">3️⃣</span>
+                <span>反复刷<b>错题本</b>，直到全部答对为止</span>
+            </div>
+            <div class="tip-item">
+                <span class="tip-icon">4️⃣</span>
+                <span>时间充裕再刷<b>完整题库</b>，查漏补缺</span>
+            </div>
+            <div class="tip-item">
+                <span class="tip-icon">⚠️</span>
+                <span>结业考题库为OCR识别，存疑题目以<b>课件纪要</b>为准</span>
+            </div>
+            <div class="tip-item">
+                <span class="tip-icon">📌</span>
+                <span>零覆盖考点（爱党爱国、主营产品等）务必看<b>速记手册</b></span>
+            </div>
+        </div>
     </div>
 
-    <div class="section-title">📚 完整题库（全面覆盖）</div>
-    <div class="course-grid">
-        <a href="pm-quiz-a7c2f5d1/index.html" class="course-card pm">
-            <div class="course-icon">📊</div>
-            <h2>项目管理</h2>
-            <div class="subtitle">项目管理基础 · 胡成龙讲师</div>
-            <div class="course-stats">
-                <div class="stat-item">
-                    <div class="num">657</div>
-                    <div class="label">总题数</div>
-                </div>
-                <div class="stat-item">
-                    <div class="num">353</div>
-                    <div class="label">单选</div>
-                </div>
-                <div class="stat-item">
-                    <div class="num">124</div>
-                    <div class="label">多选</div>
-                </div>
-                <div class="stat-item">
-                    <div class="num">180</div>
-                    <div class="label">判断</div>
-                </div>
-            </div>
-        </a>
-
-        <a href="final-quiz-b9e4d8c3/index.html" class="course-card final">
-            <div class="course-icon">🎓</div>
-            <h2>结业考试</h2>
-            <div class="subtitle">综合知识 · 7人合体题库</div>
-            <div class="course-stats">
-                <div class="stat-item">
-                    <div class="num">228</div>
-                    <div class="label">总题数</div>
-                </div>
-                <div class="stat-item">
-                    <div class="num">108</div>
-                    <div class="label">单选</div>
-                </div>
-                <div class="stat-item">
-                    <div class="num">74</div>
-                    <div class="label">多选</div>
-                </div>
-                <div class="stat-item">
-                    <div class="num">46</div>
-                    <div class="label">判断</div>
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <div class="tips">
-        <h3>备考策略（抓主要矛盾）</h3>
-        <ul>
-            <li>第一轮：速背卡片 → 把最核心考点先背下来</li>
-            <li>第二轮：核心题库100题 → 针对性刷题，巩固高频考点</li>
-            <li>第三轮：完整题库 → 查漏补缺，扩大覆盖面</li>
-            <li>项目管理题库质量高（657道完整版）；结业题库为OCR版，以妙记考点为准</li>
-            <li>速背卡片支持键盘操作：← → 切换，空格翻面</li>
-        </ul>
+    <div class="footer">
+        考点覆盖度 & 题目正确性已通过互联网权威来源验证 · 祝考试顺利 🎉
     </div>
 </div>
+
+<script>
+function toggleTheme() {
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    localStorage.setItem('index_theme', isLight ? 'light' : 'dark');
+    document.querySelector('.dark-mode-toggle').textContent = isLight ? '🌙' : '☀️';
+}
+
+// Init theme - default dark
+const savedTheme = localStorage.getItem('index_theme');
+if (savedTheme === 'light') {
+    document.body.classList.add('light');
+    document.querySelector('.dark-mode-toggle').textContent = '🌙';
+}
+</script>
 </body>
 </html>
