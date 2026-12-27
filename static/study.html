@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>入司培训备考题库</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+.header {
+    text-align: center;
+    color: white;
+    padding: 40px 20px 20px;
+}
+.header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+.header p {
+    font-size: 15px;
+    opacity: 0.9;
+}
+.section-title {
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 30px 0 16px;
+    padding-left: 12px;
+    border-left: 4px solid rgba(255,255,255,0.6);
+}
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+}
+.course-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+.course-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.course-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 16px;
+}
+.course-card.pm .course-icon { background: linear-gradient(135deg, #667eea, #764ba2); }
+.course-card.final .course-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.course-card h2 { font-size: 20px; margin-bottom: 6px; }
+.course-card .subtitle { color: #888; font-size: 13px; margin-bottom: 16px; }
+.course-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat-item {
+    flex: 1; min-width: 50px; text-align: center;
+    padding: 8px 4px; background: #f7f8fa; border-radius: 8px;
+}
+.stat-item .num { font-size: 18px; font-weight: 700; color: #333; }
+.stat-item .label { font-size: 11px; color: #999; margin-top: 2px; }
+.course-card.pm .stat-item .num { color: #667eea; }
+.course-card.final .stat-item .num { color: #f5576c; }
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+.tool-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 20px;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.tool-card:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateY(-3px);
+}
+.tool-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+.tool-info h3 { font-size: 15px; margin-bottom: 2px; }
+.tool-info p { font-size: 12px; opacity: 0.8; }
+
+.tips {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-top: 30px;
+    color: white;
+}
+.tips h3 { font-size: 16px; margin-bottom: 10px; }
+.tips ul { list-style: none; font-size: 14px; line-height: 1.8; opacity: 0.95; }
+.tips li::before { content: "💡 "; }
+
+@media (max-width: 600px) {
+    .header h1 { font-size: 24px; }
+    .course-grid, .tool-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📚 入司培训备考资料</h1>
+        <p>抓主要矛盾 · 先核心后扩展 · 两门考试全覆盖</p>
+    </div>
+
+    <div class="section-title">🎯 核心速记（优先背）</div>
+    <div class="tool-grid">
+        <a href="pm-quiz-a7c2f5d1/flashcard.html" class="tool-card">
+            <div class="tool-icon">🃏</div>
+            <div class="tool-info">
+                <h3>项目管理 · 速背卡片</h3>
+                <p>20个核心考点 + 10个易错点</p>
+            </div>
+        </a>
+        <a href="final-quiz-b9e4d8c3/flashcard.html" class="tool-card">
+            <div class="tool-icon">🃏</div>
+            <div class="tool-info">
+                <h3>结业考试 · 速背卡片</h3>
+                <p>21个核心考点 + 10个易错点</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="section-title">⭐ 核心题库（优先刷）</div>
+    <div class="tool-grid">
+        <a href="pm-quiz-a7c2f5d1/core.html" class="tool-card">
+            <div class="tool-icon">📝</div>
+            <div class="tool-info">
+                <h3>项目管理 · 核心100题</h3>
+                <p>按老师考点提炼 · 带考点标签</p>
+            </div>
+        </a>
+        <a href="final-quiz-b9e4d8c3/core.html" class="tool-card">
+            <div class="tool-icon">📝</div>
+            <div class="tool-info">
+                <h3>结业考试 · 核心100题</h3>
+                <p>按8门课考点匹配筛选</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="section-title">📚 完整题库（全面覆盖）</div>
+    <div class="course-grid">
+        <a href="pm-quiz-a7c2f5d1/index.html" class="course-card pm">
+            <div class="course-icon">📊</div>
+            <h2>项目管理</h2>
+            <div class="subtitle">项目管理基础 · 胡成龙讲师</div>
+            <div class="course-stats">
+                <div class="stat-item">
+                    <div class="num">657</div>
+                    <div class="label">总题数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">353</div>
+                    <div class="label">单选</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">124</div>
+                    <div class="label">多选</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">180</div>
+                    <div class="label">判断</div>
+                </div>
+            </div>
+        </a>
+
+        <a href="final-quiz-b9e4d8c3/index.html" class="course-card final">
+            <div class="course-icon">🎓</div>
+            <h2>结业考试</h2>
+            <div class="subtitle">综合知识 · 7人合体题库</div>
+            <div class="course-stats">
+                <div class="stat-item">
+                    <div class="num">228</div>
+                    <div class="label">总题数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">108</div>
+                    <div class="label">单选</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">74</div>
+                    <div class="label">多选</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">46</div>
+                    <div class="label">判断</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="tips">
+        <h3>备考策略（抓主要矛盾）</h3>
+        <ul>
+            <li>第一轮：速背卡片 → 把最核心考点先背下来</li>
+            <li>第二轮：核心题库100题 → 针对性刷题，巩固高频考点</li>
+            <li>第三轮：完整题库 → 查漏补缺，扩大覆盖面</li>
+            <li>项目管理题库质量高（657道完整版）；结业题库为OCR版，以妙记考点为准</li>
+            <li>速背卡片支持键盘操作：← → 切换，空格翻面</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>
