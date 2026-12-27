@@ -20,7 +20,7 @@ body {
 .header {
     text-align: center;
     color: white;
-    padding: 40px 20px;
+    padding: 40px 20px 20px;
 }
 .header h1 {
     font-size: 32px;
@@ -30,16 +30,23 @@ body {
     font-size: 15px;
     opacity: 0.9;
 }
+.section-title {
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 30px 0 16px;
+    padding-left: 12px;
+    border-left: 4px solid rgba(255,255,255,0.6);
+}
 .course-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 24px;
-    margin-top: 20px;
 }
 .course-card {
     background: white;
     border-radius: 20px;
-    padding: 30px;
+    padding: 28px;
     box-shadow: 0 10px 40px rgba(0,0,0,0.15);
     transition: transform 0.3s, box-shadow 0.3s;
     cursor: pointer;
@@ -52,55 +59,60 @@ body {
     box-shadow: 0 20px 60px rgba(0,0,0,0.2);
 }
 .course-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 16px;
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 32px;
-    margin-bottom: 20px;
+    font-size: 28px;
+    margin-bottom: 16px;
 }
-.course-card.pm .course-icon {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-}
-.course-card.final .course-icon {
-    background: linear-gradient(135deg, #f093fb, #f5576c);
-}
-.course-card h2 {
-    font-size: 22px;
-    margin-bottom: 8px;
-}
-.course-card .subtitle {
-    color: #888;
-    font-size: 14px;
-    margin-bottom: 20px;
-}
-.course-stats {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-}
+.course-card.pm .course-icon { background: linear-gradient(135deg, #667eea, #764ba2); }
+.course-card.final .course-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.course-card h2 { font-size: 20px; margin-bottom: 6px; }
+.course-card .subtitle { color: #888; font-size: 13px; margin-bottom: 16px; }
+.course-stats { display: flex; gap: 10px; flex-wrap: wrap; }
 .stat-item {
-    flex: 1;
-    min-width: 60px;
-    text-align: center;
-    padding: 10px;
-    background: #f7f8fa;
-    border-radius: 10px;
+    flex: 1; min-width: 50px; text-align: center;
+    padding: 8px 4px; background: #f7f8fa; border-radius: 8px;
 }
-.stat-item .num {
-    font-size: 20px;
-    font-weight: 700;
-    color: #333;
-}
-.stat-item .label {
-    font-size: 12px;
-    color: #999;
-    margin-top: 2px;
-}
+.stat-item .num { font-size: 18px; font-weight: 700; color: #333; }
+.stat-item .label { font-size: 11px; color: #999; margin-top: 2px; }
 .course-card.pm .stat-item .num { color: #667eea; }
 .course-card.final .stat-item .num { color: #f5576c; }
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+.tool-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 20px;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.tool-card:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateY(-3px);
+}
+.tool-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+.tool-info h3 { font-size: 15px; margin-bottom: 2px; }
+.tool-info p { font-size: 12px; opacity: 0.8; }
 
 .tips {
     background: rgba(255,255,255,0.15);
@@ -110,33 +122,60 @@ body {
     margin-top: 30px;
     color: white;
 }
-.tips h3 {
-    font-size: 16px;
-    margin-bottom: 10px;
-}
-.tips ul {
-    list-style: none;
-    font-size: 14px;
-    line-height: 1.8;
-    opacity: 0.95;
-}
-.tips li::before {
-    content: "💡 ";
-}
+.tips h3 { font-size: 16px; margin-bottom: 10px; }
+.tips ul { list-style: none; font-size: 14px; line-height: 1.8; opacity: 0.95; }
+.tips li::before { content: "💡 "; }
 
 @media (max-width: 600px) {
     .header h1 { font-size: 24px; }
-    .course-grid { grid-template-columns: 1fr; }
+    .course-grid, .tool-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
 <div class="container">
     <div class="header">
-        <h1>📚 入司培训备考题库</h1>
-        <p>两门核心考试 · 交互式刷题 · 错题回顾</p>
+        <h1>📚 入司培训备考资料</h1>
+        <p>抓主要矛盾 · 先核心后扩展 · 两门考试全覆盖</p>
     </div>
 
+    <div class="section-title">🎯 核心速记（优先背）</div>
+    <div class="tool-grid">
+        <a href="pm-quiz-a7c2f5d1/flashcard.html" class="tool-card">
+            <div class="tool-icon">🃏</div>
+            <div class="tool-info">
+                <h3>项目管理 · 速背卡片</h3>
+                <p>20个核心考点 + 10个易错点</p>
+            </div>
+        </a>
+        <a href="final-quiz-b9e4d8c3/flashcard.html" class="tool-card">
+            <div class="tool-icon">🃏</div>
+            <div class="tool-info">
+                <h3>结业考试 · 速背卡片</h3>
+                <p>21个核心考点 + 10个易错点</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="section-title">⭐ 核心题库（优先刷）</div>
+    <div class="tool-grid">
+        <a href="pm-quiz-a7c2f5d1/core.html" class="tool-card">
+            <div class="tool-icon">📝</div>
+            <div class="tool-info">
+                <h3>项目管理 · 核心100题</h3>
+                <p>按老师考点提炼 · 带考点标签</p>
+            </div>
+        </a>
+        <a href="final-quiz-b9e4d8c3/core.html" class="tool-card">
+            <div class="tool-icon">📝</div>
+            <div class="tool-info">
+                <h3>结业考试 · 核心100题</h3>
+                <p>按8门课考点匹配筛选</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="section-title">📚 完整题库（全面覆盖）</div>
     <div class="course-grid">
         <a href="pm-quiz-a7c2f5d1/index.html" class="course-card pm">
             <div class="course-icon">📊</div>
@@ -188,12 +227,13 @@ body {
     </div>
 
     <div class="tips">
-        <h3>使用说明</h3>
+        <h3>备考策略（抓主要矛盾）</h3>
         <ul>
-            <li>每门课支持 5 种练习模式：全部练习、随机50题、单选/多选/判断专项</li>
-            <li>答题过程中可随时查看答案和解析，错题会自动汇总</li>
-            <li>结业考试题库来自 OCR 识别，部分题目可能有识别误差，以课件内容为准</li>
-            <li>项目管理题库配套课件：胡成龙《项目管理基础》PPT（52页）</li>
+            <li>第一轮：速背卡片 → 把最核心考点先背下来</li>
+            <li>第二轮：核心题库100题 → 针对性刷题，巩固高频考点</li>
+            <li>第三轮：完整题库 → 查漏补缺，扩大覆盖面</li>
+            <li>项目管理题库质量高（657道完整版）；结业题库为OCR版，以妙记考点为准</li>
+            <li>速背卡片支持键盘操作：← → 切换，空格翻面</li>
         </ul>
     </div>
 </div>
