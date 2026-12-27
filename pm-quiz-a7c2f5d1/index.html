@@ -27,6 +27,17 @@ body {
 }
 .header h1 { font-size: 24px; margin-bottom: 8px; }
 .header .stats { font-size: 14px; opacity: 0.9; }
+.header .back {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 16px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+}
+.header .back:hover { background: rgba(255,255,255,0.3); }
 .toolbar {
     background: white;
     border-radius: 12px;
@@ -269,6 +280,7 @@ body {
     <div class="header">
         <h1>📚 项目管理题库</h1>
         <div class="stats" id="totalStats">共 0 道题</div>
+        <a href="../index.html" class="back">← 返回总览</a>
     </div>
 
     <div id="modeSelect" class="mode-select">
