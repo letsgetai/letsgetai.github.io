@@ -170,6 +170,63 @@ body.dark .mode-btn { background: rgba(255,255,255,0.1); }
 body.dark .mode-btn.active { background: white; color: #fa709a; }
 body.dark .result-bar { background: rgba(255,255,255,0.1); }
 
+
+/* Knowledge Card Modal */
+.knowledge-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5); z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+}
+.knowledge-overlay.show { display: flex; }
+.knowledge-card {
+    background: white; border-radius: 16px; max-width: 500px; width: 100%;
+    max-height: 80vh; overflow-y: auto; padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideUp 0.3s ease;
+    position: relative;
+}
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.knowledge-card h3 {
+    font-size: 20px; margin-bottom: 6px; color: #ff6b6b;
+}
+.knowledge-card .k-subtitle {
+    font-size: 13px; color: #999; margin-bottom: 16px;
+}
+.knowledge-card .k-section {
+    margin-bottom: 16px;
+}
+.knowledge-card .k-section h4 {
+    font-size: 14px; color: #333; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+}
+.knowledge-card .k-section ul {
+    padding-left: 20px; font-size: 14px; line-height: 1.8; color: #555;
+}
+.knowledge-card .k-section ul li { margin-bottom: 4px; }
+.knowledge-card .k-mnemonic {
+    background: linear-gradient(135deg, #fef9c3, #fef3c7);
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 14px; line-height: 1.7; color: #92400e;
+}
+.knowledge-card .k-close {
+    position: absolute; top: 16px; right: 16px;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: none; background: #f3f4f6; cursor: pointer;
+    font-size: 18px; color: #666; display: flex;
+    align-items: center; justify-content: center;
+}
+.knowledge-card .k-close:hover { background: #e5e7eb; }
+body.dark .knowledge-card { background: #1f2937; color: #e5e7eb; }
+body.dark .knowledge-card .k-section h4 { color: #e5e7eb; }
+body.dark .knowledge-card .k-section ul { color: #9ca3af; }
+body.dark .knowledge-card .k-close { background: #374151; color: #9ca3af; }
+body.dark .knowledge-card .k-close:hover { background: #4b5563; }
+body.dark .knowledge-card .k-mnemonic { background: linear-gradient(135deg, #422006, #713f12); color: #fef3c7; }
+
 </style>
 </head>
 <body>
@@ -209,6 +266,17 @@ body.dark .result-bar { background: rgba(255,255,255,0.1); }
     <div class="nav-buttons" id="navButtons" style="display:none;">
         <button class="nav-btn secondary" onclick="prevQuestion()">← 上一题</button>
         <button class="nav-btn primary" onclick="nextQuestion()">下一题 →</button>
+    </div>
+</div>
+
+
+<!-- Knowledge Card Modal -->
+<div class="knowledge-overlay" id="knowledgeOverlay" onclick="closeKnowledge(event)">
+    <div class="knowledge-card" onclick="event.stopPropagation()">
+        <button class="k-close" onclick="closeKnowledge()">×</button>
+        <h3 id="kTitle">考点名称</h3>
+        <div class="k-subtitle" id="kSubtitle"></div>
+        <div id="kContent"></div>
     </div>
 </div>
 
@@ -445,6 +513,222 @@ document.addEventListener('keydown', (e) => {
 let timerInterval = null;
 let startTime = null;
 let elapsedSeconds = 0;
+
+// Knowledge base for all courses
+const knowledgeBase = {
+    "人力资源": {
+        subtitle: "三一人力资源管理体系与员工发展",
+        sections: [
+            { title: "📖 是什么", items: [
+                "三一的人力资源管理以「品质改变世界」为核心价值观",
+                "强调人才是企业最宝贵的资源，重视员工成长与发展",
+                "人力资源管理涵盖招聘、培训、绩效、薪酬、员工关系等模块"
+            ]},
+            { title: "🎯 核心要点", items: [
+                "<b>三化转型</b>：数字化、国际化、智能化——人才战略服务于三化",
+                "<b>绩效导向</b>：以结果为导向，强调贡献价值",
+                "<b>人才梯队</b>：重视后备干部培养，建立完善的晋升通道",
+                "<b>员工关怀</b>：提供有竞争力的薪酬福利，关注员工身心健康",
+                "试用期考核：新员工试用期需通过考核才能转正"
+            ]},
+            { title: "💡 记忆要点", items: [
+                "核心价值观：品质改变世界",
+                "三化：数字化、国际化、智能化",
+                "人才是第一资源"
+            ]}
+        ]
+    },
+    "全球化": {
+        subtitle: "三一国际化战略与全球布局",
+        sections: [
+            { title: "📖 是什么", items: [
+                "三一是中国工程机械行业国际化程度最高的企业之一",
+                "产品出口到 100 多个国家和地区",
+                "在海外建有多个研发、制造基地和营销服务网络",
+                "全球化是三一重要的发展战略"
+            ]},
+            { title: "🎯 核心要点", items: [
+                "<b>本地化</b>：海外业务强调人才本地化、制造本地化、研发本地化",
+                "<b>一带一路</b>：积极响应国家一带一路倡议，沿线国家布局深入",
+                "<b>全球研发</b>：在美国、德国、印度等地建有研发中心",
+                "<b>全球服务</b>：建立覆盖全球的服务网络，快速响应客户需求",
+                "国际化不仅是产品出口，更是理念、管理、人才的全面国际化"
+            ]},
+            { title: "💡 记忆要点", items: [
+                "出口100+国家和地区",
+                "本地化三要素：人才、制造、研发",
+                "一带一路是重要机遇"
+            ]}
+        ]
+    },
+    "主营产品": {
+        subtitle: "三一核心产品线与业务板块",
+        sections: [
+            { title: "📖 是什么", items: [
+                "三一主业是工程机械制造，是中国最大、全球领先的工程机械企业",
+                "产品覆盖混凝土机械、挖掘机械、起重机械、桩工机械等",
+                "混凝土机械产销量全球第一",
+                "挖掘机国内市场占有率第一"
+            ]},
+            { title: "🎯 核心产品线", items: [
+                "<b>混凝土机械</b>：泵车、拖泵、搅拌站——全球第一",
+                "<b>挖掘机械</b>：大中小挖全系列——国内市占率第一",
+                "<b>起重机械</b>：汽车吊、履带吊、塔机",
+                "<b>桩工机械</b>：旋挖钻机——行业领先",
+                "<b>路面机械</b>：压路机、摊铺机、平地机",
+                "<b>风电设备</b>：风电起重机、海上风电安装平台"
+            ]},
+            { title: "💡 记忆要点", items: [
+                "全球混凝土机械第一",
+                "国内挖掘机第一",
+                "六大产品线：混挖起桩路风"
+            ]}
+        ]
+    },
+    "6S管理": {
+        subtitle: "整理、整顿、清扫、清洁、素养、安全",
+        sections: [
+            { title: "📖 是什么", items: [
+                "6S 是现场管理的基础方法，起源于日本 5S，加上安全（Safety）成为 6S",
+                "通过规范现场、现物，营造一目了然的工作环境",
+                "培养员工良好的工作习惯，最终提升人的品质",
+                "是精益生产和质量管理的基础"
+            ]},
+            { title: "🎯 6个S详解", items: [
+                "① <b>整理（SEIRI）</b>：区分要与不要，清除不需要的物品",
+                "② <b>整顿（SEITON）</b>：要的物品定置定位，一目了然（30秒内找到）",
+                "③ <b>清扫（SEISO）</b>：打扫干净，保持现场无垃圾、无灰尘",
+                "④ <b>清洁（SEIKETSU）</b>：制度化、标准化，维持前3S成果",
+                "⑤ <b>素养（SHITSUKE）</b>：养成习惯，自觉遵守规则——核心",
+                "⑥ <b>安全（SAFETY）</b>：消除隐患，预防事故——保障"
+            ]},
+            { title: "💡 记忆口诀", items: [
+                "「整整清清素安」——整理、整顿、清扫、清洁、素养、安全",
+                "前4S是手段，素养是核心，安全是保障",
+                "整顿的目标：30秒内找到任何物品"
+            ]}
+        ]
+    },
+    "质量安全": {
+        subtitle: "品质改变世界 · 一切事故都是可以避免的",
+        sections: [
+            { title: "📖 是什么", items: [
+                "三一的核心理念：「品质改变世界」",
+                "质量是企业的生命线，是参与全球竞争的基础",
+                "安全是生产的前提，一切事故都是可以避免的",
+                "质量和安全相辅相成，缺一不可"
+            ]},
+            { title: "🎯 核心要点", items: [
+                "<b>质量方针</b>：品质改变世界，用品质赢得客户尊重",
+                "<b>安全理念</b>：一切事故都是可以避免的——零事故目标",
+                "<b>三不原则</b>：不接受缺陷、不制造缺陷、不传递缺陷",
+                "<b>质量三检</b>：自检、互检、专检",
+                "<b>安全四不伤害</b>：不伤害自己、不伤害他人、不被他人伤害、保护他人不受伤害",
+                "质量问题零容忍，安全隐患零容忍"
+            ]},
+            { title: "💡 记忆口诀", items: [
+                "品质改变世界（核心价值观）",
+                "三不原则：不接受、不制造、不传递缺陷",
+                "四不伤害：自己、他人、被伤害、保护他人"
+            ]}
+        ]
+    },
+    "财务报销": {
+        subtitle: "三一财务报销制度与流程规范",
+        sections: [
+            { title: "📖 是什么", items: [
+                "财务报销是员工日常工作中最常接触的财务流程",
+                "三一有严格的报销制度和审批流程",
+                "报销必须真实、合规、票据齐全",
+                "不同费用类型有不同的标准和审批权限"
+            ]},
+            { title: "🎯 核心要点", items: [
+                "<b>真实性原则</b>：报销必须是真实发生的业务，严禁虚假报销",
+                "<b>合规性原则</b>：符合公司制度和税务法规要求",
+                "<b>票据要求</b>：发票必须正规、抬头正确、内容完整",
+                "<b>审批流程</b>：按金额和类型分级审批，先部门后财务",
+                "<b>费用标准</b>：差旅、招待、交通等有明确标准，超标自付",
+                "及时报销：一般要求业务发生后规定时间内提交"
+            ]},
+            { title: "💡 记忆要点", items: [
+                "两大原则：真实、合规",
+                "三要素：票据齐全、标准内、审批到位",
+                "虚假报销是红线，一票否决"
+            ]}
+        ]
+    },
+    "公文写作": {
+        subtitle: "党政机关公文格式 · 三一公文规范",
+        sections: [
+            { title: "📖 是什么", items: [
+                "公文是企业内部管理和对外沟通的正式文书",
+                "三一公文参照党政机关公文格式（GB/T 9704-2012）制定",
+                "规范的公文体现企业形象和管理水平",
+                "常见类型：请示、报告、通知、函、纪要等"
+            ]},
+            { title: "🎯 核心要点", items: [
+                "<b>公文格式</b>：版头、主体、版记三大部分",
+                "<b>标题</b>：发文机关+事由+文种，居中排列",
+                "<b>主送机关</b>：公文的主要受理机关，顶格写",
+                "<b>正文</b>：公文的核心内容，层次分明、逻辑清晰",
+                "<b>成文日期</b>：用阿拉伯数字，年月日齐全（如2026年12月27日）",
+                "<b>请示 vs 报告</b>：请示要求上级批复（一文一事），报告只是汇报不要求批复",
+                "数字用法：定型的词、词组、惯用语用汉字；统计数字用阿拉伯数字"
+            ]},
+            { title: "💡 记忆口诀", items: [
+                "请示和报告的区别：请示要批复，报告不用",
+                "成文日期：阿拉伯数字，年月日全",
+                "标题三要素：机关+事由+文种"
+            ]}
+        ]
+    }
+};
+
+function showKnowledge(topic) {
+    const data = knowledgeBase[topic];
+    const overlay = document.getElementById('knowledgeOverlay');
+    if (!overlay) return;
+    
+    if (!data) {
+        document.getElementById('kTitle').textContent = topic;
+        document.getElementById('kSubtitle').textContent = '';
+        document.getElementById('kContent').innerHTML = '<div class="k-section"><p style="color:#999;font-size:14px;">该考点暂无详细知识卡片。</p></div>';
+        overlay.classList.add('show');
+        return;
+    }
+    
+    document.getElementById('kTitle').textContent = topic;
+    document.getElementById('kSubtitle').textContent = data.subtitle;
+    
+    let html = '';
+    data.sections.forEach(sec => {
+        html += '<div class="k-section">';
+        html += '<h4>' + sec.title + '</h4>';
+        html += '<ul>';
+        sec.items.forEach(item => {
+            html += '<li>' + item + '</li>';
+        });
+        html += '</ul>';
+        html += '</div>';
+    });
+    
+    document.getElementById('kContent').innerHTML = html;
+    overlay.classList.add('show');
+}
+
+function closeKnowledge(event) {
+    if (event && event.target !== event.currentTarget) return;
+    const overlay = document.getElementById('knowledgeOverlay');
+    if (overlay) overlay.classList.remove('show');
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const overlay = document.getElementById('knowledgeOverlay');
+        if (overlay) overlay.classList.remove('show');
+    }
+});
+
 let wrongBook = JSON.parse(localStorage.getItem('final_wrong_book') || '[]');
 let reviewMode = false;
 let currentCourseFilter = 'all';
