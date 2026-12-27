@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目管理 · 速背卡片</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+.container { max-width: 500px; margin: 0 auto; }
+.header { text-align: center; color: white; margin-bottom: 20px; }
+.header h1 { font-size: 24px; margin-bottom: 8px; }
+.header .sub { font-size: 14px; opacity: 0.9; }
+.header .back {
+    display: inline-block; margin-top: 12px; padding: 6px 16px;
+    background: rgba(255,255,255,0.2); border-radius: 20px;
+    color: white; text-decoration: none; font-size: 13px;
+}
+.card {
+    background: white; border-radius: 16px; padding: 30px 24px;
+    min-height: 320px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    cursor: pointer; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    transition: transform 0.3s; position: relative;
+}
+.card:hover { transform: translateY(-2px); }
+.card-number { position: absolute; top: 16px; left: 20px; font-size: 13px; color: #999; }
+.card-total { position: absolute; top: 16px; right: 20px; font-size: 13px; color: #999; }
+.card-question { font-size: 18px; font-weight: 600; line-height: 1.6; color: #333; margin-bottom: 20px; }
+.card-answer { font-size: 15px; line-height: 1.8; color: #555; text-align: left; width: 100%; display: none; }
+.card-answer b { color: #667eea; }
+.card.flipped .card-question { display: none; }
+.card.flipped .card-answer { display: block; }
+.hint { text-align: center; color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 12px; }
+.controls { display: flex; gap: 12px; margin-top: 20px; justify-content: center; flex-wrap: wrap; }
+.btn { padding: 12px 24px; border: none; border-radius: 25px; font-size: 14px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+.btn-primary { background: white; color: #667eea; }
+.btn-primary:hover { background: #f0f0ff; }
+.btn-secondary { background: rgba(255,255,255,0.2); color: white; }
+.btn-secondary:hover { background: rgba(255,255,255,0.3); }
+.progress { background: rgba(255,255,255,0.3); height: 4px; border-radius: 2px; margin-top: 16px; overflow: hidden; }
+.progress-bar { height: 100%; background: white; border-radius: 2px; transition: width 0.3s; }
+.section {
+    background: rgba(255,255,255,0.1); border-radius: 12px;
+    padding: 16px 20px; margin-top: 20px; color: white;
+}
+.section h3 { font-size: 16px; margin-bottom: 12px; }
+.section ul { list-style: none; padding: 0; }
+.section li {
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+    font-size: 14px; line-height: 1.6;
+}
+.section li:last-child { border-bottom: none; }
+.section li::before { content: "⚠️ "; margin-right: 4px; }
+.mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; justify-content: center; }
+.mode-tab {
+    padding: 8px 16px; background: rgba(255,255,255,0.15);
+    color: white; border: none; border-radius: 20px; font-size: 13px; cursor: pointer;
+}
+.mode-tab.active { background: white; color: #667eea; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <a href="../index.html" class="back">← 返回总览</a>
+        <h1>📊 项目管理 · 速背卡片</h1>
+        <div class="sub">老师标注的必考点 · 共 20 张</div>
+    </div>
+
+    <div class="mode-tabs">
+        <button class="mode-tab active" onclick="setMode('all', this)">全部考点</button>
+        <button class="mode-tab" onclick="setMode('mistakes', this)">易错点</button>
+    </div>
+
+    <div id="cardArea">
+        <div class="card" id="flashcard" onclick="flipCard()">
+            <div class="card-number" id="cardNum">1</div>
+            <div class="card-total" id="cardTotal">20</div>
+            <div class="card-question" id="question">PCTS 分别代表什么？（必考点）</div>
+            <div class="card-answer" id="answer"><b>P</b> = Performance（质量要求）<br><b>C</b> = Cost（成本）<br><b>T</b> = Time（时间）<br><b>S</b> = Scope（范围）<br><br>💡 质量是固定核心要求，时间/预算/范围三者相互制约（不可能三角）</div>
+        </div>
+        <div class="hint">👆 点击卡片翻面 · 左右方向键切换 · 空格翻面</div>
+        <div class="progress"><div class="progress-bar" id="progressBar" style="width: 5.0%"></div></div>
+    </div>
+
+    <div id="mistakeArea" style="display:none;">
+        <div class="section">
+            <h3>❌ 易错知识点 TOP 10</h3>
+            <ul>
+                <li>PCTS 里的 P 是 Performance（质量），不是 Plan（计划）</li><li>风险评估四个维度里没有「范围」，范围是要固定的</li><li>关键路径是「最长」的路径，不是最短的——很多人第一反应会选最短</li><li>夭折的项目也需要收尾，而且经验教训价值更大</li><li>项目变更频繁不一定都是别人的问题，可能是项目经理规划没做好</li><li>干系人管理重点是「高影响力+负面态度」的人，不是影响力最大的人</li><li>跟干系人起冲突的解决方案是「双赢」，不是说服对方</li><li>质量是PCTS里固定不变的，时间/预算/范围三者才是三角制约</li><li>WBS分解有两个关键词：准确度 + 最小时间单元，不是只有一个</li><li>项目经理首要技能是「与人打交道」，不是技术能力最强</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="controls" id="controls">
+        <button class="btn btn-secondary" onclick="prevCard()">← 上一题</button>
+        <button class="btn btn-primary" onclick="shuffleCards()">🔀 随机打乱</button>
+        <button class="btn btn-secondary" onclick="nextCard()">下一题 →</button>
+    </div>
+</div>
+
+<script>
+const cards = [{"q": "PCTS 分别代表什么？（必考点）", "a": "<b>P</b> = Performance（质量要求）<br><b>C</b> = Cost（成本）<br><b>T</b> = Time（时间）<br><b>S</b> = Scope（范围）<br><br>💡 质量是固定核心要求，时间/预算/范围三者相互制约（不可能三角）"}, {"q": "项目的定义是什么？", "a": "为创造<b>独特的产品、服务或结果</b>所做的<b>临时性努力</b>。<br><br>特征：<br>① 一次性（重复的是日常运营）<br>② 有确切的起点和终点<br>③ 有预算、范围、质量要求"}, {"q": "提升项目成功率的四大要素？", "a": "① <b>良好的规划</b>（最关键）<br>② <b>文化</b>——建立项目管理理念<br>③ <b>人才</b>——持续培训获得知识迁移<br>④ <b>过程</b>——建立标准化流程制度"}, {"q": "项目管理的定义？", "a": "在项目活动中运用<b>知识、技能、工具、技术</b>，达成项目要求。"}, {"q": "项目管理的三个核心建议？", "a": "① 项目管理<b>不只是排时程</b><br>② 不能做<b>边做边管</b>的项目经理<br>③ <b>PCTS不可能三角</b>——质量固定，时间/预算/范围相互制约<br><br>💡 第三个最重要，要跟上级做好预期管理"}, {"q": "项目经理「三个必须」？", "a": "① 必须<b>理解组织使命愿景</b><br>② 必须<b>明确项目服务路径</b><br>③ 必须<b>掌控项目实现组织利益</b>"}, {"q": "项目经理「三个首要」？", "a": "① <b>首要责任</b>：达成PCTS全部项目约束目标<br>② <b>首要技能</b>：与人打交道、跨方沟通协调的能力<br>③ <b>首要作用</b>：聚焦项目整体管理，不亲自下场做具体专业执行"}, {"q": "编制项目规划的第一步是什么？（必考题）", "a": "<b>定义项目要解决的问题</b><br><br>💡 从大量零散问题中提炼最核心的少数关键问题，解决核心10条就能解决80%的问题。"}, {"q": "风险管理的定义与关键词？", "a": "<b>识别风险、分析风险、做出应对</b>的过程。<br><br>评估维度：<b>时程、预算、质量、客户满意度</b><br>（注意：不评估范围，范围要固定下来）"}, {"q": "风险管理计划的三个关键词？", "a": "① <b>及早开始</b>——风险要提前考虑<br>② <b>贯穿整个生命周期</b>——项目全程都可能有风险<br>③ <b>积极主动</b>——主动管风险让它不发生"}, {"q": "什么是关键路径？", "a": "网络图中<b>最长的路径</b>就是关键路径。<br><br>关键路径的总时长 = <b>项目总工期</b><br><br>💡 缩短总工期要从<b>关键路径上的关键活动</b>去优化。"}, {"q": "WBS分解的两个关键词？", "a": "① <b>准确度</b>——为了估算时间和成本做的拆解<br>② <b>最小时间单元</b>——基于你想把工作怎么安排下去"}, {"q": "干系人管理的核心策略？", "a": "重点管理<b>影响力大且态度负面</b>的干系人。<br><br>目标：让其态度<b>由负面转向正面</b><br>方法：借助高影响力+正面态度的干系人去影响<br><br>💡 跟干系人起冲突时记住：<b>双赢</b>"}, {"q": "项目控制的核心要点？", "a": "控制 = 将<b>实际进展与规划做比较</b><br><br>① 目标：实现<b>自我控制</b><br>② 控制系统要<b>聚焦于响应</b><br>③ <b>KISS原则</b>——最少的控制达到理想的结果<br>④ 评估时机：<b>三个月或重大里程碑</b>"}, {"q": "项目变更频繁可能是谁的问题？", "a": "可能是<b>项目经理没把规划做好</b>——WBS没拆好、范围没定义清楚。<br><br>💡 不是所有变更都不是项目经理的问题。"}, {"q": "团队发展四阶段及对应领导风格？", "a": "① <b>形成期</b> → 指导式<br>② <b>风暴期</b> → 教练式<br>③ <b>规范期</b> → 参与式<br>④ <b>执行期</b> → 授权式"}, {"q": "关于项目收尾，哪个说法是对的？", "a": "<b>正常项目和夭折的项目都必须完成收尾</b>。<br><br>💡 夭折项目的经验教训参考价值更大。"}, {"q": "项目经理奖惩权怎么理解？", "a": "三一现在<b>不允许罚钱</b>，只有奖不能罚。<br><br>项目经理要<b>及时发奖金</b>，立项成功发一部分，过程中有小成果也及时激励。"}, {"q": "规划写得清楚有什么好处？", "a": "把考核从<b>评议制</b>变成<b>打分制</b>，保护项目成员权益。<br><br>写得清楚=把调度结果掌握在自己手里。"}, {"q": "项目规划完成后一个重要动作？", "a": "让<b>所有干系人在项目规划上签字</b>（或会议审批）。<br><br>这是干系人管理的重要环节。"}];
+let currentIndex = 0;
+let currentCards = [...cards];
+
+function setMode(mode, btn) {
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    if (mode === 'all') {
+        document.getElementById('cardArea').style.display = 'block';
+        document.getElementById('controls').style.display = 'flex';
+        document.getElementById('mistakeArea').style.display = 'none';
+    } else {
+        document.getElementById('cardArea').style.display = 'none';
+        document.getElementById('controls').style.display = 'none';
+        document.getElementById('mistakeArea').style.display = 'block';
+    }
+}
+
+function flipCard() {
+    document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function showCard() {
+    document.getElementById('flashcard').classList.remove('flipped');
+    document.getElementById('question').innerHTML = currentCards[currentIndex].q;
+    document.getElementById('answer').innerHTML = currentCards[currentIndex].a;
+    document.getElementById('cardNum').textContent = currentIndex + 1;
+    document.getElementById('cardTotal').textContent = currentCards.length;
+    document.getElementById('progressBar').style.width = ((currentIndex + 1) / currentCards.length * 100) + '%';
+}
+
+function nextCard() {
+    currentIndex = (currentIndex + 1) % currentCards.length;
+    showCard();
+}
+
+function prevCard() {
+    currentIndex = (currentIndex - 1 + currentCards.length) % currentCards.length;
+    showCard();
+}
+
+function shuffleCards() {
+    for (let i = currentCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+    }
+    currentIndex = 0;
+    showCard();
+}
+
+document.addEventListener('keydown', function(e) {
+    if (document.getElementById('cardArea').style.display === 'none') return;
+    if (e.key === 'ArrowRight') nextCard();
+    if (e.key === 'ArrowLeft') prevCard();
+    if (e.key === ' ') { e.preventDefault(); flipCard(); }
+});
+</script>
+</body>
+</html>
