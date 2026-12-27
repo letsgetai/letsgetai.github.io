@@ -353,14 +353,14 @@ function showQuestion() {
     const container = document.getElementById('optionsContainer');
     container.innerHTML = '';
     
-    const options = q.options || [];
-    const labels = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const optionKeys = Object.keys(q.options || {});
     
-    options.forEach((opt, i) => {
+    optionKeys.forEach((key) => {
         const div = document.createElement('div');
         div.className = 'option';
-        div.innerHTML = '<span class="option-label">' + (labels[i] || (i+1)) + '</span>' + opt;
-        div.onclick = () => selectOption(i, div);
+        div.dataset.key = key;
+        div.innerHTML = '<span class="option-label">' + key + '</span>' + q.options[key];
+        div.onclick = () => selectOption(key, div);
         container.appendChild(div);
     });
     
@@ -397,11 +397,12 @@ function selectOption(index, element) {
     }
     
     // Single / judge: check immediately
-    options.forEach((opt, i) => {
+    options.forEach((opt) => {
         opt.style.pointerEvents = 'none';
+        const optKey = opt.dataset.key;
         const isCorrect = (q.type === 'judge') ? 
-            ((i === 0 && answer === '正确') || (i === 1 && answer === '错误')) :
-            (String.fromCharCode(65 + i) === answer || answer === String.fromCharCode(65 + i));
+            (optKey === answer || q.options[optKey] === answer) :
+            (optKey === answer);
         
         if (isCorrect) {
             opt.classList.add('correct');
@@ -409,8 +410,8 @@ function selectOption(index, element) {
     });
     
     const userCorrect = (q.type === 'judge') ?
-        ((index === 0 && answer === '正确') || (index === 1 && answer === '错误')) :
-        (String.fromCharCode(65 + index) === answer || answer === String.fromCharCode(65 + index));
+        (index === answer || q.options[index] === answer) :
+        (index === answer);
     
     if (userCorrect) {
         element.classList.add('correct');
@@ -502,16 +503,17 @@ function checkMultiAnswer() {
     
     const q = currentQuestions[currentIndex];
     const options = document.querySelectorAll('.option');
-    const correctAnswers = q.answer;
+    const correctAnswers = q.answer.split(',').map(a => a.trim());
     const selectedOptions = [];
     
-    options.forEach((opt, i) => {
+    options.forEach((opt) => {
+        const optKey = opt.dataset.key;
         if (opt.classList.contains('selected')) {
-            selectedOptions.push(String.fromCharCode(65 + i));
+            selectedOptions.push(optKey);
         }
         opt.style.pointerEvents = 'none';
         // Mark correct options
-        const isCorrect = correctAnswers.includes(String.fromCharCode(65 + i));
+        const isCorrect = correctAnswers.includes(optKey);
         if (isCorrect) {
             opt.classList.add('correct');
         }
@@ -519,7 +521,7 @@ function checkMultiAnswer() {
     
     // Check if user got it right (all correct selected, no wrong selected)
     const sortedSelected = selectedOptions.sort().join('');
-    const sortedCorrect = [...correctAnswers].sort().join('');
+    const sortedCorrect = correctAnswers.sort().join('');
     const userCorrect = sortedSelected === sortedCorrect;
     
     const selectedEls = document.querySelectorAll('.option.selected');
